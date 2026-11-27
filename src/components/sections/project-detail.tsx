@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { ArchivePost } from "@/data/archive";
 import HeroWorld from "@/components/ui/hero-world";
 import ProjectArtwork from "@/components/sections/project-artwork";
+import ProjectSourceLink from "@/components/sections/project-source-link";
 import BrandLink from "@/components/ui/brand-link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -60,14 +61,7 @@ export default function ProjectDetail({ project }: { project: ArchivePost }) {
             </dl>
           </div>
 
-          <a
-            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-8 gap-5")}
-            href={`https://github.com/makssolomon2-hash/${project.repository}`}
-            rel="noreferrer"
-            target="_blank"
-          >
-            View source on GitHub <span aria-hidden="true" className="text-base text-cyan-300">↗</span>
-          </a>
+          <ProjectSourceLink category={project.category} repository={project.repository} />
         </section>
 
       </main>

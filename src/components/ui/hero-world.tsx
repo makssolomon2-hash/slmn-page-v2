@@ -20,6 +20,9 @@ export default function HeroWorld({
     if (!background) return;
     const hero = document.querySelector<HTMLElement>("#main-hero");
     const shade = background.querySelector<HTMLElement>(".hero-world-shade");
+    const desktopMotion = window.matchMedia(
+      "(min-width: 1200px) and (hover: hover) and (pointer: fine)",
+    );
 
     let pointerFrame = 0;
     let pointerX = window.innerWidth / 2;
@@ -55,12 +58,33 @@ export default function HeroWorld({
       background.style.setProperty("--glyph-opacity", (1 - 0.7 * progress).toFixed(3));
     };
 
-    window.addEventListener("pointermove", moveGlow, { passive: true });
-    window.addEventListener("scroll", updateShade, { passive: true });
-    window.addEventListener("resize", updateShade);
-    updateShade();
+    const syncMotion = () => {
+      if (desktopMotion.matches) {
+        window.addEventListener("pointermove", moveGlow, { passive: true });
+        window.addEventListener("scroll", updateShade, { passive: true });
+        window.addEventListener("resize", updateShade);
+        updateShade();
+        return;
+      }
+
+      window.removeEventListener("pointermove", moveGlow);
+      window.removeEventListener("scroll", updateShade);
+      window.removeEventListener("resize", updateShade);
+      window.cancelAnimationFrame(pointerFrame);
+      pointerFrame = 0;
+      background.style.setProperty("--pointer-x", "50vw");
+      background.style.setProperty("--pointer-y", "50vh");
+      background.style.setProperty("--background-blur", "2px");
+      background.style.setProperty("--glyph-blur", "0px");
+      background.style.setProperty("--glyph-opacity", "0.9");
+      if (shade) shade.style.opacity = "0";
+    };
+
+    syncMotion();
+    desktopMotion.addEventListener("change", syncMotion);
     return () => {
       cancelAnimationFrame(pointerFrame);
+      desktopMotion.removeEventListener("change", syncMotion);
       window.removeEventListener("pointermove", moveGlow);
       window.removeEventListener("scroll", updateShade);
       window.removeEventListener("resize", updateShade);

@@ -20,7 +20,7 @@ export default function SignInPage() {
         <p className="mt-3 text-sm text-slate-300">Sign in to continue to your account.</p>
       </div>
       <Suspense fallback={<div className="relative z-[1] grid min-h-[300px] place-items-center text-[13px] text-slate-300">Loading sign-in form…</div>}>
-        <SignIn appearance={clerkAppearance} />
+        <SignIn appearance={clerkAppearance} path="/sign-in" routing="path" />
       </Suspense>
     </main>
   );

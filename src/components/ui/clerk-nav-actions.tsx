@@ -1,7 +1,9 @@
 "use client";
 
-import { Show, UserButton } from "@clerk/nextjs";
+import { Show, UserButton, useUser } from "@clerk/nextjs";
 import Link from "next/link";
+import posthog from "posthog-js";
+import { useEffect, useRef } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { clerkUserButtonAppearance } from "@/lib/clerk-appearance";
@@ -14,6 +16,45 @@ type ClerkNavActionsProps = {
 export default function ClerkNavActions({
   mobile = false,
 }: ClerkNavActionsProps) {
+  const { isLoaded, user } = useUser();
+  const previousUserId = useRef<string | null>(null);
+  const isPostHogConfigured = Boolean(
+    process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN &&
+      process.env.NEXT_PUBLIC_POSTHOG_HOST,
+  );
+
+  useEffect(() => {
+    if (mobile || !isPostHogConfigured || !isLoaded) return;
+
+    if (user) {
+      if (previousUserId.current === user.id) return;
+
+      if (previousUserId.current) {
+        posthog.reset();
+      }
+
+      posthog.identify(user.id, {
+        email: user.primaryEmailAddress?.emailAddress,
+        name: user.fullName ?? undefined,
+      });
+      previousUserId.current = user.id;
+      return;
+    }
+
+    if (previousUserId.current) {
+      posthog.reset();
+      previousUserId.current = null;
+    }
+  }, [isLoaded, isPostHogConfigured, mobile, user]);
+
+  function captureAuthStarted(event: "sign_in_started" | "sign_up_started") {
+    if (!isPostHogConfigured) return;
+
+    posthog.capture(event, {
+      surface: mobile ? "mobile_navigation" : "desktop_navigation",
+    });
+  }
+
   return (
     <div
       className={
@@ -25,13 +66,13 @@ export default function ClerkNavActions({
       <Show when="signed-out">
         {mobile ? (
           <>
-            <DropdownMenuItem asChild><Link href="/sign-in">Sign in</Link></DropdownMenuItem>
-            <DropdownMenuItem asChild><Link className="bg-cyan-400 !text-slate-950 focus:bg-cyan-300 focus:!text-slate-950" href="/sign-up">Create account</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link href="/sign-in" onClick={() => captureAuthStarted("sign_in_started")}>Sign in</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link className="bg-cyan-400 !text-slate-950 focus:bg-cyan-300 focus:!text-slate-950" href="/sign-up" onClick={() => captureAuthStarted("sign_up_started")}>Create account</Link></DropdownMenuItem>
           </>
         ) : (
           <>
-            <Link className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "text-[11px]")} href="/sign-in">Sign in</Link>
-            <Link className={cn(buttonVariants({ variant: "default", size: "sm" }), "text-[11px]")} href="/sign-up">Create account</Link>
+            <Link className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "text-[11px]")} href="/sign-in" onClick={() => captureAuthStarted("sign_in_started")}>Sign in</Link>
+            <Link className={cn(buttonVariants({ variant: "default", size: "sm" }), "text-[11px]")} href="/sign-up" onClick={() => captureAuthStarted("sign_up_started")}>Create account</Link>
           </>
         )}
       </Show>

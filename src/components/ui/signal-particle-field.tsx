@@ -38,37 +38,54 @@ export default function SignalParticleField({
     if (!ambientCanvas || !glyphCanvas || !ambientContext || !glyphContext) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const lightweightMotion = window.matchMedia(
+      "(max-width: 1199px), (hover: none), (pointer: coarse)",
+    );
     let width = 1;
     let height = 1;
     let particles: Particle[] = [];
     let animationFrame = 0;
     let lastTime = performance.now();
+    let lastFrame = lastTime;
     const startedAt = lastTime;
     let pointerX = -1000;
     let pointerY = -1000;
     let pixelRatio = 1;
 
     const createParticles = () => {
-      const rect = glyphCanvas.getBoundingClientRect();
+      const rect = ambientCanvas.getBoundingClientRect();
       width = Math.max(rect.width, 1);
       height = Math.max(rect.height, 1);
-      pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-      for (const layer of [ambientCanvas, glyphCanvas]) {
-        layer.width = Math.round(width * pixelRatio);
-        layer.height = Math.round(height * pixelRatio);
+      const lightweight = lightweightMotion.matches;
+      pixelRatio = Math.min(window.devicePixelRatio || 1, lightweight ? 1 : 1.5);
+      ambientCanvas.width = Math.round(width * pixelRatio);
+      ambientCanvas.height = Math.round(height * pixelRatio);
+      if (lightweight) {
+        glyphCanvas.width = 1;
+        glyphCanvas.height = 1;
+      } else {
+        glyphCanvas.width = Math.round(width * pixelRatio);
+        glyphCanvas.height = Math.round(height * pixelRatio);
       }
       ambientContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      glyphContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      if (!lightweight) {
+        glyphContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      }
 
-      const shapeCanvas = document.createElement("canvas");
-      shapeCanvas.width = Math.ceil(width);
-      shapeCanvas.height = Math.ceil(height);
-      const shapeContext = shapeCanvas.getContext("2d", {
-        willReadFrequently: true,
-      });
       const glyphPoints: { x: number; y: number }[] = [];
+      let shapeCanvas: HTMLCanvasElement | null = null;
+      let shapeContext: CanvasRenderingContext2D | null = null;
 
-      if (intro && shapeContext) {
+      if (intro && !lightweight) {
+        shapeCanvas = document.createElement("canvas");
+        shapeCanvas.width = Math.ceil(width);
+        shapeCanvas.height = Math.ceil(height);
+        shapeContext = shapeCanvas.getContext("2d", {
+          willReadFrequently: true,
+        });
+      }
+
+      if (shapeCanvas && shapeContext) {
         const mobile = width < 640;
         const fontSize = mobile
           ? Math.min(width * 0.78, height * 0.58, 360)
@@ -121,10 +138,9 @@ export default function SignalParticleField({
         pale: Math.random() > 0.72,
       }));
 
-      const ambientCount = Math.min(
-        4200,
-        Math.max(1500, Math.ceil((width * height) / 260)),
-      );
+      const ambientCount = lightweightMotion.matches
+        ? Math.min(420, Math.max(180, Math.ceil((width * height) / 2200)))
+        : Math.min(4200, Math.max(1500, Math.ceil((width * height) / 260)));
       for (let index = 0; index < ambientCount; index++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = 90 + Math.random() * 390;
@@ -151,23 +167,24 @@ export default function SignalParticleField({
 
     const draw = (now: number) => {
       const elapsed = now - startedAt;
-      const formation = reducedMotion.matches
+      const lightweight = lightweightMotion.matches;
+      const formation = lightweight || reducedMotion.matches
         ? 1
         : clamp(elapsed / 1800, 0, 1);
       const settle = 1 - (1 - formation) ** 3;
-      const dissolve = intro
+      const dissolve = intro && !lightweight
         ? clamp(window.scrollY / Math.max(window.innerHeight * 0.68, 1), 0, 1)
         : 1;
       const ambientAlpha = reducedMotion.matches
         ? 0.38
-        : intro
+        : intro && !lightweight
           ? clamp((elapsed - 1650) / 900, 0, 1)
           : 1;
       const dt = Math.min((now - lastTime) / 1000, 0.035);
       lastTime = now;
 
       ambientContext.clearRect(0, 0, width, height);
-      glyphContext.clearRect(0, 0, width, height);
+      if (!lightweight) glyphContext.clearRect(0, 0, width, height);
 
       if (ambientAlpha > 0.05 && !reducedMotion.matches) {
         ambientContext.beginPath();
@@ -181,13 +198,15 @@ export default function SignalParticleField({
           particle.x = ((nextX % width) + width) % width;
           particle.y = ((nextY % height) + height) % height;
 
-          const dx = particle.x - pointerX;
-          const dy = particle.y - pointerY;
-          const distance = Math.hypot(dx, dy);
-          if (distance > 0 && distance < 150) {
-            const force = (1 - distance / 150) * 190 * dt;
-            particle.vx += (dx / distance) * force;
-            particle.vy += (dy / distance) * force;
+          if (!lightweight) {
+            const dx = particle.x - pointerX;
+            const dy = particle.y - pointerY;
+            const distance = Math.hypot(dx, dy);
+            if (distance > 0 && distance < 150) {
+              const force = (1 - distance / 150) * 190 * dt;
+              particle.vx += (dx / distance) * force;
+              particle.vy += (dy / distance) * force;
+            }
           }
           const speed = Math.hypot(particle.vx, particle.vy);
           if (speed > 520) {
@@ -201,56 +220,58 @@ export default function SignalParticleField({
         ambientContext.stroke();
       }
 
-      glyphContext.globalAlpha = 1;
-      for (const pale of [false, true]) {
-        glyphContext.beginPath();
-        for (const particle of particles) {
-          if (particle.ambient || particle.pale !== pale) continue;
-          const targetX =
-            particle.targetX +
-            (particle.spreadX - particle.targetX) * dissolve;
-          const targetY =
-            particle.targetY +
-            (particle.spreadY - particle.targetY) * dissolve;
-          particle.x =
-            particle.startX +
-            (targetX - particle.startX) * settle +
-            Math.sin(
-              elapsed * 0.0018 +
-                particle.phase +
-                particle.targetY * 0.025,
-            ) *
-              (2.4 + dissolve * 4);
-          particle.y =
-            particle.startY +
-            (targetY - particle.startY) * settle +
-            Math.cos(
-              elapsed * 0.0016 +
-                particle.phase +
-                particle.targetX * 0.014,
-            ) *
-              (1.8 + dissolve * 4);
+      if (!lightweight) {
+        glyphContext.globalAlpha = 1;
+        for (const pale of [false, true]) {
+          glyphContext.beginPath();
+          for (const particle of particles) {
+            if (particle.ambient || particle.pale !== pale) continue;
+            const targetX =
+              particle.targetX +
+              (particle.spreadX - particle.targetX) * dissolve;
+            const targetY =
+              particle.targetY +
+              (particle.spreadY - particle.targetY) * dissolve;
+            particle.x =
+              particle.startX +
+              (targetX - particle.startX) * settle +
+              Math.sin(
+                elapsed * 0.0018 +
+                  particle.phase +
+                  particle.targetY * 0.025,
+              ) *
+                (2.4 + dissolve * 4);
+            particle.y =
+              particle.startY +
+              (targetY - particle.startY) * settle +
+              Math.cos(
+                elapsed * 0.0016 +
+                  particle.phase +
+                  particle.targetX * 0.014,
+              ) *
+                (1.8 + dissolve * 4);
 
-          const dx = particle.x - pointerX;
-          const dy = particle.y - pointerY;
-          const distance = Math.hypot(dx, dy);
-          if (distance > 0 && distance < 125) {
-            const force = (1 - distance / 125) * 28;
-            particle.x += (dx / distance) * force;
-            particle.y += (dy / distance) * force;
+            const dx = particle.x - pointerX;
+            const dy = particle.y - pointerY;
+            const distance = Math.hypot(dx, dy);
+            if (distance > 0 && distance < 125) {
+              const force = (1 - distance / 125) * 28;
+              particle.x += (dx / distance) * force;
+              particle.y += (dy / distance) * force;
+            }
+            glyphContext.rect(
+              particle.x - particle.size,
+              particle.y - particle.size,
+              particle.size * 2,
+              particle.size * 2,
+            );
           }
-          glyphContext.rect(
-            particle.x - particle.size,
-            particle.y - particle.size,
-            particle.size * 2,
-            particle.size * 2,
-          );
+          glyphContext.globalAlpha = Math.max(0.82, ambientAlpha);
+          glyphContext.fillStyle = pale ? "#dcfaff" : "#00c8e8";
+          glyphContext.shadowColor = "transparent";
+          glyphContext.shadowBlur = 0;
+          glyphContext.fill();
         }
-        glyphContext.globalAlpha = Math.max(0.82, ambientAlpha);
-        glyphContext.fillStyle = pale ? "#dcfaff" : "#00c8e8";
-        glyphContext.shadowColor = "transparent";
-        glyphContext.shadowBlur = 0;
-        glyphContext.fill();
       }
 
       for (const pale of [false, true]) {
@@ -266,8 +287,10 @@ export default function SignalParticleField({
         }
         ambientContext.globalAlpha = ambientAlpha * 0.86;
         ambientContext.fillStyle = pale ? "#d7f7fb" : "#00c8e8";
-        ambientContext.shadowColor = "rgba(0, 200, 232, 0.9)";
-        ambientContext.shadowBlur = 4;
+        ambientContext.shadowColor = lightweight
+          ? "transparent"
+          : "rgba(0, 200, 232, 0.9)";
+        ambientContext.shadowBlur = lightweight ? 0 : 4;
         ambientContext.fill();
       }
       ambientContext.shadowBlur = 0;
@@ -276,18 +299,32 @@ export default function SignalParticleField({
     };
 
     const tick = (now: number) => {
-      draw(now);
+      if (!lightweightMotion.matches || now - lastFrame >= 1000 / 30) {
+        draw(now);
+        lastFrame = now;
+      }
       animationFrame = window.requestAnimationFrame(tick);
     };
 
     const syncMotion = () => {
       window.cancelAnimationFrame(animationFrame);
       lastTime = performance.now();
+      lastFrame = lastTime;
       if (document.visibilityState === "visible" && !reducedMotion.matches) {
         animationFrame = window.requestAnimationFrame(tick);
       } else {
         draw(performance.now());
       }
+    };
+
+    const syncDeviceMode = () => {
+      if (lightweightMotion.matches) {
+        window.removeEventListener("pointermove", trackPointer);
+      } else {
+        window.addEventListener("pointermove", trackPointer, { passive: true });
+      }
+      createParticles();
+      syncMotion();
     };
 
     const trackPointer = (event: PointerEvent) => {
@@ -305,9 +342,12 @@ export default function SignalParticleField({
     });
     resizeObserver.observe(ambientCanvas);
     resizeObserver.observe(glyphCanvas);
-    window.addEventListener("pointermove", trackPointer, { passive: true });
+    if (!lightweightMotion.matches) {
+      window.addEventListener("pointermove", trackPointer, { passive: true });
+    }
     document.addEventListener("visibilitychange", syncMotion);
     reducedMotion.addEventListener("change", syncMotion);
+    lightweightMotion.addEventListener("change", syncDeviceMode);
 
     return () => {
       window.cancelAnimationFrame(animationFrame);
@@ -315,6 +355,7 @@ export default function SignalParticleField({
       window.removeEventListener("pointermove", trackPointer);
       document.removeEventListener("visibilitychange", syncMotion);
       reducedMotion.removeEventListener("change", syncMotion);
+      lightweightMotion.removeEventListener("change", syncDeviceMode);
     };
   }, [intro]);
 

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import PlatformPage from "@/components/sections/platform-page";
-import { platformPages } from "@/data/platform-pages";
+import ComingSoonPage from "@/components/sections/coming-soon-page";
 
-export const metadata: Metadata = { title: "Learn — SLMN", description: platformPages.learn.description };
+export const metadata: Metadata = {
+  title: "Learn — Coming Soon | SLMN",
+  description: "The learning library is coming soon.",
+};
 
 export default function LearnPage() {
-  return <PlatformPage page={platformPages.learn} />;
+  return <ComingSoonPage section="learn" />;
 }

@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { auth } from "@clerk/nextjs/server";
-import { Suspense } from "react";
 import Image from "next/image";
 import MotionEnhancer from "@/components/layout/motion-enhancer";
 import SiteFooter from "@/components/layout/site-footer";
@@ -16,15 +14,7 @@ import type { PlatformPage as PlatformPageData } from "@/data/platform-pages";
 type PlatformPageProps = { page: PlatformPageData; showProjects?: boolean; showSoundcloud?: boolean };
 
 export default function PlatformPage(props: PlatformPageProps) {
-  return (
-    <Suspense fallback={<div className="grid min-h-screen place-items-center bg-black text-sm text-slate-400">Checking your account…</div>}>
-      <ProtectedPlatformPage {...props} />
-    </Suspense>
-  );
-}
-
-async function ProtectedPlatformPage({ page, showProjects = false, showSoundcloud = false }: PlatformPageProps) {
-  await auth.protect();
+  const { page, showProjects = false, showSoundcloud = false } = props;
 
   return (
     <>

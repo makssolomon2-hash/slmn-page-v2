@@ -22,19 +22,23 @@ export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
+  const navigationItemClass =
+    "relative px-3 text-[11px] duration-500 after:absolute after:inset-x-3 after:bottom-0 after:h-px after:scale-x-0 after:bg-cyan-300 after:transition-transform after:duration-500 hover:bg-white/[0.035] hover:after:scale-x-100 aria-[current=page]:text-white aria-[current=page]:after:scale-x-100";
+
   return (
-    <header
-      className="fixed inset-x-0 top-3 z-30 mx-auto grid min-h-[64px] w-[calc(100%-24px)] max-w-[1160px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-5 rounded-xl border border-white/10 bg-[#080808]/90 px-4 shadow-[0_16px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl min-[1081px]:w-[min(1160px,calc(100%-36px))] min-[1081px]:gap-7"
-      data-menu-open={menuOpen}
-      data-site-header
-    >
+    <>
+      <header
+        className="fixed inset-x-0 top-3 z-30 mx-auto grid min-h-[64px] w-[calc(100%-24px)] max-w-[1160px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-5 rounded-xl border border-white/10 bg-[#080808]/90 px-4 shadow-[0_16px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl min-[1081px]:w-[min(1160px,calc(100%-36px))] min-[1081px]:gap-7"
+        data-menu-open={menuOpen}
+        data-site-header
+      >
       <BrandLink href="/" />
 
       <nav aria-label="Main navigation" className="flex items-center justify-center gap-1 max-[1080px]:hidden">
         {navigationItems.map((item) => (
           <Link
             aria-current={pathname === item.href ? "page" : undefined}
-            className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "relative px-3 text-[11px] after:absolute after:inset-x-3 after:bottom-0 after:h-px after:scale-x-0 after:bg-cyan-300 after:transition-transform hover:after:scale-x-100 aria-[current=page]:text-white aria-[current=page]:after:scale-x-100")}
+            className={cn(buttonVariants({ variant: "ghost", size: "sm" }), navigationItemClass)}
             data-magnetic-link
             href={item.href}
             key={item.href}
@@ -64,14 +68,18 @@ export default function SiteHeader() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-[min(320px,calc(100vw-24px))]" data-mobile-nav>
             <DropdownMenuLabel className="px-3 py-2 text-[10px] tracking-[0.14em] text-slate-500">EXPLORE</DropdownMenuLabel>
-            {navigationItems.map((item) => (
-              <DropdownMenuItem asChild key={item.href}>
-                <Link aria-current={pathname === item.href ? "page" : undefined} className={pathname === item.href ? "text-white" : undefined} href={item.href}>
-                  {item.label === "Work" ? "Development" : item.label}
-                  {pathname === item.href && <span className="ml-auto text-[10px] text-cyan-300">CURRENT</span>}
-                </Link>
-              </DropdownMenuItem>
-            ))}
+            {navigationItems.map((item) => {
+              const label = item.label === "Work" ? "Development" : item.label;
+
+              return (
+                <DropdownMenuItem asChild key={item.href}>
+                  <Link aria-current={pathname === item.href ? "page" : undefined} className={pathname === item.href ? "text-white" : undefined} href={item.href}>
+                    {label}
+                    {pathname === item.href && <span className="ml-auto text-[10px] text-cyan-300">CURRENT</span>}
+                  </Link>
+                </DropdownMenuItem>
+              );
+            })}
             <DropdownMenuSeparator />
             {socialLinks.map((social) => (
               <DropdownMenuItem asChild key={social.kind}>
@@ -86,6 +94,7 @@ export default function SiteHeader() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-    </header>
+      </header>
+    </>
   );
 }

@@ -12,13 +12,61 @@ export default function MotionEnhancer() {
     const context = gsap.context(() => {
       const motion = gsap.matchMedia();
       const header = document.querySelector<HTMLElement>("[data-site-header]");
+      const staticContent = "[data-hero-enter], [data-reveal], [data-footer-main]";
 
       motion.add("(prefers-reduced-motion: reduce)", () => {
         if (header) gsap.set(header, { autoAlpha: 1, yPercent: 0 });
-        gsap.set("[data-hero-enter]", { autoAlpha: 1, y: 0, filter: "none" });
+        gsap.set(staticContent, { autoAlpha: 1, x: 0, y: 0, filter: "none" });
       });
 
-      motion.add("(prefers-reduced-motion: no-preference)", () => {
+      motion.add(
+        "(max-width: 1199px), (hover: none), (pointer: coarse)",
+        () => {
+          if (header) {
+            gsap.set(header, { autoAlpha: 1, yPercent: 0 });
+            delete header.dataset.scrollHidden;
+          }
+          gsap.set(staticContent, {
+            autoAlpha: 1,
+            x: 0,
+            y: 0,
+            filter: "none",
+          });
+
+          if (!header) return;
+
+          let previousScrollY = Math.max(window.scrollY, 0);
+          const handleScroll = () => {
+            const currentScrollY = Math.max(window.scrollY, 0);
+            const scrollDelta = currentScrollY - previousScrollY;
+            previousScrollY = currentScrollY;
+
+            if (
+              header.dataset.menuOpen === "true" ||
+              header.querySelector(":focus-visible")
+            ) {
+              header.dataset.scrollHidden = "false";
+              return;
+            }
+
+            if (currentScrollY < 80 || scrollDelta < -6) {
+              header.dataset.scrollHidden = "false";
+            } else if (scrollDelta > 6) {
+              header.dataset.scrollHidden = "true";
+            }
+          };
+
+          window.addEventListener("scroll", handleScroll, { passive: true });
+          return () => {
+            window.removeEventListener("scroll", handleScroll);
+            delete header.dataset.scrollHidden;
+          };
+        },
+      );
+
+      motion.add(
+        "(prefers-reduced-motion: no-preference) and (min-width: 1200px) and (hover: hover) and (pointer: fine)",
+        () => {
         const cleanups: (() => void)[] = [];
         const heroItems = "[data-hero-enter]";
         const lenis = new Lenis({ anchors: true, lerp: 0.1 });
@@ -110,12 +158,12 @@ export default function MotionEnhancer() {
 
         const magneticLinks = gsap.utils.toArray<HTMLElement>("[data-magnetic-link]");
         magneticLinks.forEach((link) => {
-          const xTo = gsap.quickTo(link, "x", { duration: 0.32, ease: "power3.out" });
-          const yTo = gsap.quickTo(link, "y", { duration: 0.32, ease: "power3.out" });
+          const xTo = gsap.quickTo(link, "x", { duration: 0.55, ease: "power2.out" });
+          const yTo = gsap.quickTo(link, "y", { duration: 0.55, ease: "power2.out" });
           const move = (event: PointerEvent) => {
             const bounds = link.getBoundingClientRect();
-            xTo((event.clientX - bounds.left - bounds.width / 2) * 0.12);
-            yTo((event.clientY - bounds.top - bounds.height / 2) * 0.18);
+            xTo((event.clientX - bounds.left - bounds.width / 2) * 0.04);
+            yTo((event.clientY - bounds.top - bounds.height / 2) * 0.06);
           };
           const reset = () => {
             xTo(0);
@@ -131,7 +179,8 @@ export default function MotionEnhancer() {
         });
 
         return () => cleanups.forEach((cleanup) => cleanup());
-      });
+        },
+      );
 
       return () => motion.revert();
     });

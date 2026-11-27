@@ -20,7 +20,7 @@ export default function SignUpPage() {
         <p className="mt-3 text-sm text-slate-300">Set up an account to join the community.</p>
       </div>
       <Suspense fallback={<div className="relative z-[1] grid min-h-[300px] place-items-center text-[13px] text-slate-300">Loading sign-up form…</div>}>
-        <SignUp appearance={clerkAppearance} />
+        <SignUp appearance={clerkAppearance} path="/sign-up" routing="path" />
       </Suspense>
     </main>
   );

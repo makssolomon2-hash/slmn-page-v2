@@ -1,11 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import posthog from "posthog-js";
 import { Button } from "@/components/ui/button";
 import { soundcloudProfiles } from "@/data/portfolio";
 
 export default function SoundCloudPlayers() {
   const [loaded, setLoaded] = useState(false);
+
+  function loadPlayers() {
+    setLoaded(true);
+    if (
+      process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN &&
+      process.env.NEXT_PUBLIC_POSTHOG_HOST
+    ) {
+      posthog.capture("soundcloud_players_loaded", {
+        profile_count: soundcloudProfiles.length,
+      });
+    }
+  }
 
   return (
     <div className="mt-8 border-t border-white/10 pt-8">
@@ -17,7 +30,7 @@ export default function SoundCloudPlayers() {
               Load the SoundCloud players to browse tracks and sets. SoundCloud will receive your connection; nothing plays automatically.
             </p>
           </div>
-          <Button onClick={() => setLoaded(true)} size="lg" type="button" variant="outline">Load players</Button>
+          <Button onClick={loadPlayers} size="lg" type="button" variant="outline">Load players</Button>
         </div>
       ) : (
         <>

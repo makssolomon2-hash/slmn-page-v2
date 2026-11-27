@@ -208,6 +208,49 @@ summary:focus-visible {
   }
 }
 
+@media (max-width: 1199px), (hover: none), (pointer: coarse) {
+  #opening {
+    display: none;
+  }
+
+  .hero-world-background::before {
+    animation: none;
+    will-change: auto;
+  }
+
+  .hero-world-glow {
+    transform: translate3d(50vw, 50vh, 0) translate(-50%, -50%);
+    transition: none;
+    will-change: auto;
+  }
+
+  .signal-ambient-canvas {
+    filter: blur(2px);
+    transition: none;
+    will-change: auto;
+  }
+
+  .signal-glyph-canvas {
+    display: none;
+  }
+
+  .hero-world-shade {
+    will-change: auto;
+  }
+}
+
+@media (max-width: 1199px), (hover: none), (pointer: coarse) {
+  [data-site-header] {
+    transition: transform 260ms ease, opacity 220ms ease;
+  }
+
+  [data-site-header][data-scroll-hidden="true"] {
+    transform: translateY(calc(-100% - 24px));
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 @media (max-width: 700px) {
   html {
     scroll-padding-top: 68px;

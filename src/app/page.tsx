@@ -10,8 +10,16 @@ import OpeningIntro from "@/components/sections/opening-intro";
 import ProjectsSection from "@/components/sections/projects-section";
 import SkillsSection from "@/components/sections/skills-section";
 import HeroWorld from "@/components/ui/hero-world";
+import { SeverityNumber } from "@opentelemetry/api-logs";
+import { posthogLog } from "../../instrumentation";
 
 export default function Home() {
+  posthogLog.emit({
+    body: "portfolio_page_rendered",
+    severityNumber: SeverityNumber.INFO,
+    attributes: { "portfolio.page": "home" },
+  });
+
   return (
     <>
       <MotionEnhancer />

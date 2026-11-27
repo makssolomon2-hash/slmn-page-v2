@@ -26,7 +26,7 @@ export default function AboutSection() {
   return (
     <section className="mx-auto w-[calc(100%-48px)] max-w-[1160px] border-t border-white/10 py-24 sm:py-32" id="journey">
       <SectionHeading
-        description="Self-taught and based in Poznań, Poland. I’ve been building web and mobile experiences for five years, with a recent focus on React and Next.js."
+        description="Self-taught and based in Poland. I’ve been building web and mobile experiences for five years, with a focus on React and Next.js."
         eyebrow="A LITTLE ABOUT ME"
       >
         Two creative worlds.

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import PlatformPage from "@/components/sections/platform-page";
-import { platformPages } from "@/data/platform-pages";
+import ComingSoonPage from "@/components/sections/coming-soon-page";
 
-export const metadata: Metadata = { title: "Music — SLMN", description: platformPages.music.description };
+export const metadata: Metadata = {
+  title: "Music — Coming Soon | SLMN",
+  description: "The music page is coming soon.",
+};
 
 export default function MusicPage() {
-  return <PlatformPage page={platformPages.music} showSoundcloud />;
+  return <ComingSoonPage section="music" />;
 }
