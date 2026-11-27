@@ -51,13 +51,38 @@ export default function SignalParticleField({
     let pointerX = -1000;
     let pointerY = -1000;
     let pixelRatio = 1;
+    const fastInterval = 1000 / 60;
+    const lightInterval = 1000 / 30;
+    let mobileInterval = lightInterval;
+    let previousTick = 0;
+    let sampleStart = lastTime;
+    let sampleCount = 0;
+    let delayedFrames = 0;
+    let retryAfter = 0;
+
+    const createGlow = (color: string) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 32;
+      canvas.height = 32;
+      const context = canvas.getContext("2d");
+      if (!context) return canvas;
+      const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+      gradient.addColorStop(0, `rgba(${color}, 0.45)`);
+      gradient.addColorStop(0.4, `rgba(${color}, 0.19)`);
+      gradient.addColorStop(1, `rgba(${color}, 0)`);
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 32, 32);
+      return canvas;
+    };
+    const cyanGlow = createGlow("0, 200, 232");
+    const paleGlow = createGlow("215, 247, 251");
 
     const createParticles = () => {
       const rect = ambientCanvas.getBoundingClientRect();
       width = Math.max(rect.width, 1);
       height = Math.max(rect.height, 1);
       const lightweight = lightweightMotion.matches;
-      pixelRatio = Math.min(window.devicePixelRatio || 1, lightweight ? 1 : 1.5);
+      pixelRatio = Math.min(window.devicePixelRatio || 1, lightweight ? 0.75 : 1.5);
       ambientCanvas.width = Math.round(width * pixelRatio);
       ambientCanvas.height = Math.round(height * pixelRatio);
       if (lightweight) {
@@ -195,8 +220,12 @@ export default function SignalParticleField({
           ambientContext.moveTo(particle.x, particle.y);
           ambientContext.lineTo(nextX, nextY);
 
-          particle.x = ((nextX % width) + width) % width;
-          particle.y = ((nextY % height) + height) % height;
+          particle.x = lightweight && nextX >= 0 && nextX < width
+            ? nextX
+            : ((nextX % width) + width) % width;
+          particle.y = lightweight && nextY >= 0 && nextY < height
+            ? nextY
+            : ((nextY % height) + height) % height;
 
           if (!lightweight) {
             const dx = particle.x - pointerX;
@@ -207,14 +236,14 @@ export default function SignalParticleField({
               particle.vx += (dx / distance) * force;
               particle.vy += (dy / distance) * force;
             }
-          }
-          const speed = Math.hypot(particle.vx, particle.vy);
-          if (speed > 520) {
-            particle.vx = (particle.vx / speed) * 520;
-            particle.vy = (particle.vy / speed) * 520;
+            const speed = Math.hypot(particle.vx, particle.vy);
+            if (speed > 520) {
+              particle.vx = (particle.vx / speed) * 520;
+              particle.vy = (particle.vy / speed) * 520;
+            }
           }
         }
-        ambientContext.globalAlpha = ambientAlpha * 0.28;
+        ambientContext.globalAlpha = ambientAlpha * (lightweight ? 0.06 : 0.28);
         ambientContext.strokeStyle = "#42dff7";
         ambientContext.lineWidth = 0.65;
         ambientContext.stroke();
@@ -274,24 +303,37 @@ export default function SignalParticleField({
         }
       }
 
-      for (const pale of [false, true]) {
-        ambientContext.beginPath();
+      if (lightweight) {
+        ambientContext.globalAlpha = ambientAlpha * 0.86;
         for (const particle of particles) {
-          if (!particle.ambient || particle.pale !== pale) continue;
-          ambientContext.rect(
-            particle.x - particle.size,
-            particle.y - particle.size,
-            particle.size * 2,
-            particle.size * 2,
+          if (!particle.ambient) continue;
+          const radius = particle.size + 4;
+          ambientContext.drawImage(
+            particle.pale ? paleGlow : cyanGlow,
+            particle.x - radius,
+            particle.y - radius,
+            radius * 2,
+            radius * 2,
           );
         }
-        ambientContext.globalAlpha = ambientAlpha * 0.86;
-        ambientContext.fillStyle = pale ? "#d7f7fb" : "#00c8e8";
-        ambientContext.shadowColor = lightweight
-          ? "transparent"
-          : "rgba(0, 200, 232, 0.9)";
-        ambientContext.shadowBlur = lightweight ? 0 : 4;
-        ambientContext.fill();
+      } else {
+        for (const pale of [false, true]) {
+          ambientContext.beginPath();
+          for (const particle of particles) {
+            if (!particle.ambient || particle.pale !== pale) continue;
+            ambientContext.rect(
+              particle.x - particle.size,
+              particle.y - particle.size,
+              particle.size * 2,
+              particle.size * 2,
+            );
+          }
+          ambientContext.globalAlpha = ambientAlpha * 0.86;
+          ambientContext.fillStyle = pale ? "#d7f7fb" : "#00c8e8";
+          ambientContext.shadowColor = "rgba(0, 200, 232, 0.9)";
+          ambientContext.shadowBlur = 4;
+          ambientContext.fill();
+        }
       }
       ambientContext.shadowBlur = 0;
       ambientContext.globalAlpha = 1;
@@ -299,9 +341,39 @@ export default function SignalParticleField({
     };
 
     const tick = (now: number) => {
-      if (!lightweightMotion.matches || now - lastFrame >= 1000 / 30) {
+      const lightweight = lightweightMotion.matches;
+      if (lightweight) {
+        if (previousTick) {
+          sampleCount++;
+          if (now - previousTick > 25) delayedFrames++;
+        }
+        previousTick = now;
+
+        // Raise the frame rate only when the page is keeping up, and back off under load.
+        if (now - sampleStart >= 3000 && sampleCount) {
+          const delayedRatio = delayedFrames / sampleCount;
+          if (mobileInterval === fastInterval && delayedRatio > 0.1) {
+            mobileInterval = lightInterval;
+            retryAfter = now + 15000;
+          } else if (
+            mobileInterval === lightInterval &&
+            now >= retryAfter &&
+            delayedRatio < 0.03
+          ) {
+            mobileInterval = fastInterval;
+          }
+          sampleStart = now;
+          sampleCount = 0;
+          delayedFrames = 0;
+        }
+      }
+
+      const sinceLastFrame = now - lastFrame;
+      if (!lightweight || sinceLastFrame >= mobileInterval) {
         draw(now);
-        lastFrame = now;
+        lastFrame = lightweight
+          ? now - (sinceLastFrame % mobileInterval)
+          : now;
       }
       animationFrame = window.requestAnimationFrame(tick);
     };
@@ -310,6 +382,12 @@ export default function SignalParticleField({
       window.cancelAnimationFrame(animationFrame);
       lastTime = performance.now();
       lastFrame = lastTime;
+      mobileInterval = lightInterval;
+      previousTick = 0;
+      sampleStart = lastTime;
+      sampleCount = 0;
+      delayedFrames = 0;
+      retryAfter = lastTime + 3000;
       if (document.visibilityState === "visible" && !reducedMotion.matches) {
         animationFrame = window.requestAnimationFrame(tick);
       } else {
@@ -337,11 +415,20 @@ export default function SignalParticleField({
     syncMotion();
 
     const resizeObserver = new ResizeObserver(() => {
+      const rect = ambientCanvas.getBoundingClientRect();
+      const nextRatio = Math.min(
+        window.devicePixelRatio || 1,
+        lightweightMotion.matches ? 0.75 : 1.5,
+      );
+      if (
+        Math.max(rect.width, 1) === width &&
+        Math.max(rect.height, 1) === height &&
+        nextRatio === pixelRatio
+      ) return;
       createParticles();
       if (reducedMotion.matches) draw(performance.now());
     });
     resizeObserver.observe(ambientCanvas);
-    resizeObserver.observe(glyphCanvas);
     if (!lightweightMotion.matches) {
       window.addEventListener("pointermove", trackPointer, { passive: true });
     }

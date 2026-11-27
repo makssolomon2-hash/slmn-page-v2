@@ -20,6 +20,7 @@ export default function ContactEmailLink() {
   return (
     <a
       className={cn(buttonVariants({ variant: "default", size: "lg" }), "gap-3 font-semibold")}
+      data-motion-reveal
       href="mailto:maks.solomon2@gmail.com"
       onClick={captureContactEmailStarted}
     >

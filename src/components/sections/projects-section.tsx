@@ -11,8 +11,9 @@ export default function ProjectsSection() {
         <SectionHeading
           description="Personal projects and interface experiments. Open a project to see its overview and repository link."
           eyebrow="01 / SELECTED DEVELOPMENT"
+          reveal="words"
         >
-          A few things
+          A few things{" "}
           <br />
           <span className="text-cyan-300">I&apos;ve made.</span>
         </SectionHeading>
@@ -20,7 +21,7 @@ export default function ProjectsSection() {
           {featuredProjects.map((project) => (
             <Link
               className="group overflow-hidden rounded-xl border border-white/10 bg-[#080808] transition-colors hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
-              data-reveal
+              data-motion-reveal
               href={`/projects/${project.slug}`}
               key={project.slug}
             >

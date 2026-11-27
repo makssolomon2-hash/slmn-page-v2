@@ -3,16 +3,100 @@
 import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
+import { createTextIntro } from "@/lib/text-intro";
 
 export default function MotionEnhancer() {
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    gsap.registerPlugin(ScrollTrigger, SplitText);
 
     const context = gsap.context(() => {
       const motion = gsap.matchMedia();
       const header = document.querySelector<HTMLElement>("[data-site-header]");
-      const staticContent = "[data-hero-enter], [data-reveal], [data-footer-main]";
+      const staticContent = "[data-reveal], [data-footer-main]";
+
+      motion.add(
+        {
+          motion: "(prefers-reduced-motion: no-preference)",
+          desktop: "(min-width: 1200px) and (hover: hover) and (pointer: fine)",
+        },
+        (mediaContext) => {
+          if (!mediaContext.conditions?.motion) return;
+
+          const desktop = mediaContext.conditions.desktop;
+          const heroIntro = document.querySelector<HTMLElement>("[data-hero-intro]");
+          const heroTitle = heroIntro?.querySelector<HTMLElement>("#hero-title");
+          const revertHeroIntro = heroIntro && heroTitle
+            ? createTextIntro(heroIntro, heroTitle, !!desktop, heroIntro)
+            : undefined;
+          const splits = gsap.utils.toArray<HTMLElement>("[data-split-reveal]").map((element) => {
+            const style = element.dataset.splitReveal;
+            const chars = style === "chars" && desktop;
+            const words = style === "words" || (style === "chars" && !desktop);
+
+            return SplitText.create(element, {
+              type: chars ? "lines,words,chars" : words ? "lines,words" : "lines",
+              mask: "lines",
+              aria: "auto",
+              autoSplit: true,
+              onSplit: (split) => {
+                const targets = chars ? split.chars : words ? split.words : split.lines;
+
+                return gsap.from(targets, {
+                  ...(chars
+                    ? { yPercent: 90, rotateX: -35, opacity: 0 }
+                    : words
+                      ? { x: -16, yPercent: 20, opacity: 0 }
+                      : { yPercent: 100, opacity: 0.2 }),
+                  duration: chars ? 0.8 : words ? 0.65 : 0.85,
+                  stagger: chars ? 0.014 : words ? 0.055 : 0.12,
+                  ease: chars ? "power4.out" : words ? "power2.out" : "power3.out",
+                  immediateRender: false,
+                  scrollTrigger: {
+                    trigger: element,
+                    start: "top 90%",
+                    once: true,
+                  },
+                });
+              },
+            });
+          });
+
+          gsap.utils.toArray<HTMLElement>("[data-motion-reveal]").forEach((element) => {
+            const label = element.dataset.motionReveal === "label";
+            gsap.from(element, {
+              x: label ? -12 : 0,
+              y: label ? 0 : 14,
+              opacity: 0,
+              duration: 0.65,
+              ease: "power2.out",
+              immediateRender: false,
+              scrollTrigger: { trigger: element, start: "top 92%", once: true },
+            });
+          });
+
+          gsap.utils.toArray<HTMLElement>("[data-motion-group]").forEach((group) => {
+            const items = group.querySelectorAll<HTMLElement>(":scope > [data-motion-item]");
+            if (!items.length) return;
+
+            gsap.from(items, {
+              y: 14,
+              opacity: 0,
+              duration: 0.55,
+              stagger: 0.055,
+              ease: "power2.out",
+              immediateRender: false,
+              scrollTrigger: { trigger: group, start: "top 88%", once: true },
+            });
+          });
+
+          return () => {
+            revertHeroIntro?.();
+            splits.forEach((split) => split.revert());
+          };
+        },
+      );
 
       motion.add("(prefers-reduced-motion: reduce)", () => {
         if (header) gsap.set(header, { autoAlpha: 1, yPercent: 0 });
@@ -68,7 +152,6 @@ export default function MotionEnhancer() {
         "(prefers-reduced-motion: no-preference) and (min-width: 1200px) and (hover: hover) and (pointer: fine)",
         () => {
         const cleanups: (() => void)[] = [];
-        const heroItems = "[data-hero-enter]";
         const lenis = new Lenis({ anchors: true, lerp: 0.1 });
         let headerHidden = window.scrollY >= 80;
 
@@ -112,22 +195,6 @@ export default function MotionEnhancer() {
           lenis.off("scroll", updateScroll);
           lenis.destroy();
         });
-
-        if (document.querySelector(heroItems)) {
-          gsap.set(heroItems, { y: 38, autoAlpha: 0, filter: "blur(6px)" });
-          const heroEntrance = window.setTimeout(() => {
-            gsap.to(heroItems, {
-              y: 0,
-              autoAlpha: 1,
-              filter: "blur(0px)",
-              duration: 0.78,
-              stagger: 0.12,
-              ease: "power3.out",
-              overwrite: "auto",
-            });
-          }, 2750);
-          cleanups.push(() => window.clearTimeout(heroEntrance));
-        }
 
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
           gsap.fromTo(

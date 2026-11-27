@@ -28,7 +28,7 @@ export default function SiteHeader() {
   return (
     <>
       <header
-        className="fixed inset-x-0 top-3 z-30 mx-auto grid min-h-[64px] w-[calc(100%-24px)] max-w-[1160px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-5 rounded-xl border border-white/10 bg-[#080808]/90 px-4 shadow-[0_16px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl min-[1081px]:w-[min(1160px,calc(100%-36px))] min-[1081px]:gap-7"
+        className="fixed inset-x-0 top-3 z-30 mx-auto grid min-h-[64px] w-[calc(100%-24px)] max-w-[1160px] grid-cols-[auto_minmax(0,1fr)] items-center gap-5 rounded-xl border border-white/10 bg-[#080808]/90 px-4 shadow-[0_16px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl min-[1081px]:w-[min(1160px,calc(100%-36px))] min-[1081px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[1081px]:gap-7"
         data-menu-open={menuOpen}
         data-site-header
       >

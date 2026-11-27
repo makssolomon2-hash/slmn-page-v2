@@ -215,17 +215,19 @@ summary:focus-visible {
 
   .hero-world-background::before {
     animation: none;
+    filter: none;
     will-change: auto;
   }
 
   .hero-world-glow {
     transform: translate3d(50vw, 50vh, 0) translate(-50%, -50%);
+    filter: none;
     transition: none;
     will-change: auto;
   }
 
   .signal-ambient-canvas {
-    filter: blur(2px);
+    filter: none;
     transition: none;
     will-change: auto;
   }
@@ -241,6 +243,7 @@ summary:focus-visible {
 
 @media (max-width: 1199px), (hover: none), (pointer: coarse) {
   [data-site-header] {
+    backdrop-filter: none;
     transition: transform 260ms ease, opacity 220ms ease;
   }
 
@@ -281,7 +284,6 @@ summary:focus-visible {
   }
 
   .signal-ambient-canvas {
-    filter: blur(var(--background-blur, 2px)) !important;
     transition: none;
     will-change: auto;
   }

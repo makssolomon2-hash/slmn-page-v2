@@ -10,7 +10,7 @@ export default function MusicSection() {
         description="Electronic music and DJ sets live alongside the work I make for the screen."
         eyebrow="03 / MUSIC &amp; DJ CULTURE"
       >
-        Outside the
+        Outside the{" "}
         <br />
         <span className="text-cyan-300">browser.</span>
       </SectionHeading>
@@ -18,8 +18,8 @@ export default function MusicSection() {
         <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,1fr)_minmax(180px,280px)] sm:gap-10">
           <div>
             <p className="text-[9px] font-bold tracking-[0.14em] text-cyan-300">LISTEN ON SOUNDCLOUD</p>
-            <h3 className="mt-3 text-xl font-semibold text-slate-50 sm:text-2xl">Music I make. Sets I play.</h3>
-            <p className="mb-6 mt-2 max-w-[440px] text-xs leading-6 text-slate-400">Explore my music and DJ sets on my SoundCloud profiles. Nothing plays automatically here.</p>
+            <h3 className="mt-3 text-xl font-semibold text-slate-50 sm:text-2xl" data-split-reveal="words">Music I make. Sets I play.</h3>
+            <p className="mb-6 mt-2 max-w-[440px] text-xs leading-6 text-slate-400" data-split-reveal="lines">Explore my music and DJ sets on my SoundCloud profiles. Nothing plays automatically here.</p>
             <SoundCloudLinks />
           </div>
           <SignalOrb />

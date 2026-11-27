@@ -29,7 +29,7 @@ export default function AboutSection() {
         description="Self-taught and based in Poland. I’ve been building web and mobile experiences for five years, with a focus on React and Next.js."
         eyebrow="A LITTLE ABOUT ME"
       >
-        Two creative worlds.
+        Two creative worlds.{" "}
         <br />
         <span className="text-cyan-300">One curious mind.</span>
       </SectionHeading>
@@ -37,7 +37,7 @@ export default function AboutSection() {
         {worlds.map((world) => (
           <article
             className="min-h-[270px] border-b border-white/10 p-6 last:border-b-0 md:border-b-0 md:first:border-r sm:p-9"
-            data-reveal
+            data-motion-reveal
             key={world.number}
           >
             <span className="text-[9px] tracking-[0.13em] text-slate-400">{world.number}</span>

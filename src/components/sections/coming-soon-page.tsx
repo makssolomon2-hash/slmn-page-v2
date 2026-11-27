@@ -8,6 +8,7 @@ import { SplitText } from "gsap/SplitText";
 import SiteHeader from "@/components/layout/site-header";
 import { ArrowIcon } from "@/components/ui/icons";
 import HeroWorld from "@/components/ui/hero-world";
+import { createTextIntro } from "@/lib/text-intro";
 
 type ComingSoonSection = "development" | "music" | "studio" | "learn" | "video";
 
@@ -37,41 +38,14 @@ export default function ComingSoonPage({ section }: { section: ComingSoonSection
     const media = gsap.matchMedia();
 
     media.add(
-      "(prefers-reduced-motion: no-preference)",
-      () => {
-        const split = new SplitText(title, { type: "chars", aria: "auto" });
-        title.setAttribute("aria-label", "Oh, this content is not here yet.");
-        const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+      {
+        motion: "(prefers-reduced-motion: no-preference)",
+        desktop: "(min-width: 1200px) and (hover: hover) and (pointer: fine)",
+      },
+      (context) => {
+        if (!context.conditions?.motion) return;
 
-        intro
-          .from("[data-coming-soon-kicker]", {
-            autoAlpha: 0,
-            y: 12,
-            duration: 0.55,
-          })
-          .from(
-            split.chars,
-            {
-              autoAlpha: 0,
-              yPercent: 105,
-              rotateX: -38,
-              filter: "blur(8px)",
-              duration: 0.82,
-              stagger: 0.018,
-              ease: "power4.out",
-            },
-            "-=0.22",
-          )
-          .from(
-            "[data-coming-soon-copy]",
-            { autoAlpha: 0, y: 14, duration: 0.6 },
-            "-=0.3",
-          )
-          .from(
-            "[data-coming-soon-action]",
-            { autoAlpha: 0, y: 10, duration: 0.5 },
-            "-=0.22",
-          );
+        const revertIntro = createTextIntro(root, title, !!context.conditions.desktop);
 
         const orbit = gsap.to("[data-coming-soon-orbit]", {
           rotation: 360,
@@ -87,10 +61,9 @@ export default function ComingSoonPage({ section }: { section: ComingSoonSection
         );
 
         return () => {
-          intro.kill();
+          revertIntro();
           orbit.kill();
           trace.kill();
-          split.revert();
         };
       },
       root,
@@ -125,7 +98,7 @@ export default function ComingSoonPage({ section }: { section: ComingSoonSection
         <section aria-labelledby={titleId} className="mx-auto w-full max-w-[920px]">
           <div
             className="mb-8 inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.035] px-4 py-2 text-[9px] font-semibold tracking-[0.16em] text-slate-400 backdrop-blur-xl"
-            data-coming-soon-kicker
+            data-intro-kicker
           >
             <span className="size-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(0,200,232,0.65)]" />
             {details.number} / {details.label}
@@ -147,14 +120,14 @@ export default function ComingSoonPage({ section }: { section: ComingSoonSection
 
           <p
             className="mx-auto mt-7 max-w-[440px] text-sm leading-7 text-slate-400 sm:mt-8 sm:text-base"
-            data-coming-soon-copy
+            data-intro-copy
           >
             I&apos;m still shaping the {details.title} space. Check back soon.
           </p>
 
           <Link
             className="group mt-8 inline-flex min-h-11 items-center gap-3 rounded-full border border-white/10 bg-white/[0.035] px-5 text-xs font-medium text-slate-200 transition-colors hover:border-cyan-100/25 hover:bg-cyan-100/[0.06] hover:text-white focus-visible:outline"
-            data-coming-soon-action
+            data-intro-action
             href="/"
           >
             Back to home
@@ -170,7 +143,7 @@ export default function ComingSoonPage({ section }: { section: ComingSoonSection
                 pathLength="1"
                 stroke="rgba(88, 212, 235, .55)"
                 strokeDasharray="1"
-                strokeDashoffset="1"
+                strokeDashoffset="0"
                 strokeWidth="0.7"
               />
             </svg>

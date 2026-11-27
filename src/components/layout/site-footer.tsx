@@ -32,19 +32,20 @@ export default function SiteFooter() {
           </a>
         </div>
 
-        <div className="grid content-start gap-3">
-          <span className="mb-1 text-[8px] tracking-[0.14em] text-slate-500">EXPLORE</span>
+        <div className="grid content-start gap-3" data-motion-group>
+          <span className="mb-1 text-[8px] tracking-[0.14em] text-slate-500" data-motion-item>EXPLORE</span>
           {footerLinks.map((link) => (
-            <Link className={cn(buttonVariants({ variant: "link" }), "justify-start text-[11px]")} href={link.href} key={link.href}>
+            <Link className={cn(buttonVariants({ variant: "link" }), "justify-start text-[11px]")} data-motion-item href={link.href} key={link.href}>
               {link.label}
             </Link>
           ))}
         </div>
 
-        <div className="grid content-start gap-3">
-          <span className="mb-1 text-[8px] tracking-[0.14em] text-slate-500">ELSEWHERE</span>
+        <div className="grid content-start gap-3" data-motion-group>
+          <span className="mb-1 text-[8px] tracking-[0.14em] text-slate-500" data-motion-item>ELSEWHERE</span>
           <a
             className={cn(buttonVariants({ variant: "link" }), "justify-start gap-2 text-[11px]")}
+            data-motion-item
             href="https://github.com/makssolomon2-hash"
             rel="noreferrer"
             target="_blank"
@@ -54,6 +55,7 @@ export default function SiteFooter() {
           </a>
           <a
             className={cn(buttonVariants({ variant: "link" }), "justify-start gap-2 text-[11px]")}
+            data-motion-item
             href="https://discord.com"
             rel="noreferrer"
             target="_blank"
@@ -64,6 +66,7 @@ export default function SiteFooter() {
           {soundcloudProfiles.map((profile) => (
             <a
               className={cn(buttonVariants({ variant: "link" }), "justify-start gap-2 text-[11px]")}
+              data-motion-item
               href={profile.href}
               key={profile.href}
               rel="noreferrer"

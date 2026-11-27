@@ -5,11 +5,12 @@ import { cn } from "@/lib/utils";
 
 export default function SoundCloudLinks() {
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap gap-3" data-motion-group>
       {soundcloudProfiles.map((profile) => (
         <a
           aria-label={`${profile.label} (opens in a new tab)`}
           className={cn(buttonVariants({ variant: "outline", size: "lg" }), "gap-3")}
+          data-motion-item
           href={profile.href}
           key={profile.href}
           rel="noreferrer"
