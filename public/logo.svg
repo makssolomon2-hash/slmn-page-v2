@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#0D1117" />
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#00C8E8" stroke-width="3" />
+  <g fill="#00C8E8" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="20" text-anchor="middle">
+    <text x="21" y="28">S</text>
+    <text x="43" y="28">L</text>
+    <text x="21" y="50">M</text>
+    <text x="43" y="50">N</text>
+  </g>
+</svg>

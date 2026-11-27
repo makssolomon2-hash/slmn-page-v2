@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Maks Solomon — Frontend Developer & Creative",
   description:
     "The portfolio of Maks Solomon: frontend development, creative technology, and electronic music.",
+  icons: {
+    icon: { url: "/logo.svg", type: "image/svg+xml" },
+  },
 };
 
 export default function RootLayout({
