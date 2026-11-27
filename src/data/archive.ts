@@ -6,7 +6,7 @@ export type ArchivePost = {
   category: string;
   description: string;
   stack: string[];
-  repository: string;
+  repository?: string;
   cover: "orbit" | "grid" | "glass" | "moon" | "signal" | "index";
   screenshot?: { src: string; alt: string };
   channels: ArchiveChannel[];
@@ -72,7 +72,7 @@ export const archivePosts: ArchivePost[] = [
     title: "MOBBIN REMAKE",
     category: "INTERFACE / LAYOUT",
     description: "A UI remake focused on modern layout patterns.",
-    stack: ["Next.js", "React", "Tailwind"],
+    stack: ["React", "Tailwind","GSAP"],
     repository: "mobbin-remake",
     cover: "grid",
     screenshot: { src: "/projects/mobbin-remake.png", alt: "Mobbin-inspired design discovery landing page" },
@@ -90,14 +90,18 @@ export const archivePosts: ArchivePost[] = [
     channels: ["code"],
   },
   {
-    slug: "portfolio-website",
-    title: "PORTFOLIO WEBSITE",
-    category: "PRODUCT / LANDING PAGE",
-    description: "An animated product landing page inspired by Apple.",
-    stack: ["React", "Vite", "Tailwind", "GSAP", "Three.js"],
-    repository: "nextjs-ts-portfolio",
+    slug: "ai-website-builder",
+    title: "AI WEBSITE BUILDER",
+    category: "AI / WEB APP",
+    description:
+      "A prompt-led website creation experience with project-type options and a Gemini chat workspace.",
+    stack: ["Next.js", "Gemini"],
+    repository: "ai-app-practice",
     cover: "index",
-    screenshot: { src: "/projects/portfolio-website.png", alt: "Portfolio website showing a laptop with an Earth-themed design and an about section" },
+    screenshot: {
+      src: "/projects/ai-website-builder.png",
+      alt: "AI website builder prompt screen with project-type options",
+    },
     channels: ["code"],
   },
 ];

@@ -10,8 +10,8 @@ export const navigationItems = [
 ] as const;
 
 export const soundcloudProfiles = [
-  { label: "SLMN on SoundCloud", href: "https://soundcloud.com/slmn-895944364", shortLabel: "SLMN Music", embedUserId: "1750276809" },
-  { label: "Second SoundCloud profile", href: "https://soundcloud.com/user-104929278-437155238", shortLabel: "SLMN DJ", embedUserId: "570046656" },
+  { label: "Second SoundCloud profile", href: "https://soundcloud.com/user-104929278-437155238", shortLabel: " SLMN Music", embedUserId: "570046656" },
+  { label: "SLMN on SoundCloud", href: "https://soundcloud.com/slmn-895944364", shortLabel: "SLMN DJ", embedUserId: "1750276809" },
 ] as const;
 
 export const socialLinks = [
@@ -38,6 +38,7 @@ const featuredProjectSlugs = [
   "macbook-landing",
   "mobbin-remake",
   "frontend-starter",
+  "ai-website-builder",
 ];
 
 export const featuredProjects = featuredProjectSlugs.flatMap((slug, index) => {

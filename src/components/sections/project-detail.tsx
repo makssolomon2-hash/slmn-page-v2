@@ -61,7 +61,9 @@ export default function ProjectDetail({ project }: { project: ArchivePost }) {
             </dl>
           </div>
 
-          <ProjectSourceLink category={project.category} repository={project.repository} />
+          {project.repository && (
+            <ProjectSourceLink category={project.category} repository={project.repository} />
+          )}
         </section>
 
       </main>
