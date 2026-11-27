@@ -1,6 +1,7 @@
 import MotionEnhancer from "@/components/layout/motion-enhancer";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
+import PostHogPageView from "@/components/analytics/posthog-page-view";
 import AboutSection from "@/components/sections/about-section";
 import ContactSection from "@/components/sections/contact-section";
 import HomeHero from "@/components/sections/home-hero";
@@ -10,18 +11,11 @@ import OpeningIntro from "@/components/sections/opening-intro";
 import ProjectsSection from "@/components/sections/projects-section";
 import SkillsSection from "@/components/sections/skills-section";
 import HeroWorld from "@/components/ui/hero-world";
-import { SeverityNumber } from "@opentelemetry/api-logs";
-import { posthogLog } from "../../instrumentation";
 
 export default function Home() {
-  posthogLog.emit({
-    body: "portfolio_page_rendered",
-    severityNumber: SeverityNumber.INFO,
-    attributes: { "portfolio.page": "home" },
-  });
-
   return (
     <>
+      <PostHogPageView />
       <MotionEnhancer />
       <div className="site-shell" id="top">
         <a

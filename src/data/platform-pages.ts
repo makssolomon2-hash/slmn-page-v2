@@ -79,11 +79,11 @@ export const platformPages = {
     label: "ABOUT",
     title: "Between code",
     highlight: "and sound.",
-    description: "I'm Maks, a self-taught frontend developer in Poznań with a curiosity for electronic music and thoughtful digital experiences.",
+    description: "I'm Maks, a self-taught frontend developer in Poland with a curiosity for electronic music and thoughtful digital experiences.",
     sections: [
       { title: "Development", description: "Building responsive interfaces with React, Next.js, and a focus on motion and usability." },
       { title: "Music", description: "Exploring electronic music production, sound design, and DJ culture." },
-      { title: "What's next", description: "Open to junior and mid-level frontend opportunities and thoughtful collaborations." },
+      { title: "What's next", description: "Open to opportunities and thoughtful collaborations." },
     ],
     action: { label: "Get in touch", href: "mailto:maks.solomon2@gmail.com" },
   },

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { clerkAppearance } from "@/lib/clerk-appearance";
 import { buttonVariants } from "@/components/ui/button";
+import ClerkFormStatus from "@/components/ui/clerk-form-status";
 import HeroWorld from "@/components/ui/hero-world";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,7 @@ export default function SignInPage() {
         <p className="mt-3 text-sm text-slate-300">Sign in to continue to your account.</p>
       </div>
       <Suspense fallback={<div className="relative z-[1] grid min-h-[300px] place-items-center text-[13px] text-slate-300">Loading sign-in form…</div>}>
+        <ClerkFormStatus form="sign-in" />
         <SignIn appearance={clerkAppearance} path="/sign-in" routing="path" />
       </Suspense>
     </main>

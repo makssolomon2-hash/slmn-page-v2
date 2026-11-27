@@ -23,7 +23,7 @@ export default function SiteFooter() {
       >
         <div className="sm:col-span-2 lg:col-span-1">
           <BrandLink href="/" />
-          <p className="mt-5 text-xs text-slate-400">Interfaces by day. Frequencies after hours.</p>
+         {/*  <p className="mt-5 text-xs text-slate-400">Interfaces by day. Frequencies after hours.</p> */}
           <a
             className={cn(buttonVariants({ variant: "link" }), "mt-3 gap-2 text-xs")}
             href="mailto:maks.solomon2@gmail.com"
@@ -78,7 +78,7 @@ export default function SiteFooter() {
 
       <div className="mx-auto flex min-h-14 w-[calc(100%-48px)] max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/10 py-4 text-[8px] tracking-[0.1em] text-slate-500">
         <span>© 2026 MAKS SOLOMON</span>
-        <span className="max-sm:hidden">MADE WITH INTENTION / POZNAŃ, PL</span>
+        <span className="max-sm:hidden">MADE WITH INTENTION / PL</span>
         <a className={cn(buttonVariants({ variant: "link" }), "text-[8px] tracking-[0.1em]")} href="#top">BACK TO THE TOP ↑</a>
       </div>
     </footer>

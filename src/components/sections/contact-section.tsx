@@ -11,7 +11,7 @@ export default function ContactSection() {
           <span className="text-cyan-300">one in mind?</span>
         </h2>
         <p className="relative z-[1] mb-6 mt-4 max-w-[520px] text-[13px] leading-7 text-slate-300">
-          I&apos;m looking for junior to mid-level frontend opportunities in React and Next.js, and open to thoughtful collaborations.
+          {/* I&apos;m looking for junior to mid-level frontend opportunities in React and Next.js, and o */}Open to thoughtful collaborations.
         </p>
         <ContactEmailLink />
         <span aria-hidden="true" className="pointer-events-none absolute -bottom-[5%] right-[2%] text-[clamp(7rem,20vw,17rem)] font-black leading-none tracking-[-0.09em] text-white/[0.035]">SLMN</span>
