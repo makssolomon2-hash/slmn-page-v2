@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Maks Solomon — Frontend Developer & Creative",
+  title: "Maks Solomon — Frontend Developer",
   description:
     "The portfolio of Maks Solomon: frontend development, creative technology, and electronic music.",
   icons: {

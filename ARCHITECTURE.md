@@ -5,6 +5,9 @@
 The site uses locally owned shadcn-style components in `src/components/ui`.
 `button.tsx` provides the shared button and link variants, and
 `dropdown-menu.tsx` wraps Radix for the keyboard-accessible mobile navigation.
+On touch devices and smaller viewports, the shared header hides when scrolling
+down and returns when scrolling up; it stays visible while the menu is open or
+keyboard focus is within the header.
 The shadcn configuration is in `components.json`; component styles can be
 customized directly without changing the existing particle intro.
 

@@ -15,9 +15,9 @@ export default function LearningSection() {
       </div>
       <div className="min-h-[290px] rounded-xl border border-white/10 bg-black/75 p-6 backdrop-blur-xl sm:p-8" data-reveal id="video">
         <span aria-hidden="true" className="mb-8 grid size-12 place-items-center rounded-full border border-cyan-300/40 text-xl text-cyan-300">+</span>
-        <p className="text-[9px] font-bold tracking-[0.14em] text-cyan-300">VIDEO LIBRARY / PREVIEW</p>
+        <p className="text-[9px] font-bold tracking-[0.14em] text-cyan-300" data-motion-reveal="label">VIDEO LIBRARY / PREVIEW</p>
         <h3 className="mt-3 text-xl font-semibold text-slate-50" data-split-reveal="words">A place for ideas in motion.</h3>
-        <p className="mt-2 max-w-[430px] text-xs leading-6 text-slate-400">Video categories and shareable pages are planned. Uploads and accounts are not enabled.</p>
+        <p className="mt-2 max-w-[430px] text-xs leading-6 text-slate-400" data-motion-reveal>Video categories and shareable pages are planned. Uploads and accounts are not enabled.</p>
         <span className="mt-6 inline-block text-[8px] tracking-[0.13em] text-slate-400">NO VIDEOS YET</span>
       </div>
     </section>

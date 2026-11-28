@@ -49,8 +49,8 @@ export default function ProjectsSection() {
               <div className="flex items-start justify-between gap-4 p-5 sm:p-6">
                 <div>
                   <p className="text-[9px] tracking-[0.12em] text-slate-500">{project.number} / PERSONAL PROJECT</p>
-                  <h3 className="mt-2 text-lg font-semibold text-white sm:text-xl">{project.title}</h3>
-                  <p className="mt-2 max-w-[400px] text-xs leading-6 text-slate-400">{project.description}</p>
+                  <h3 className="mt-2 text-lg font-semibold text-white sm:text-xl" data-split-reveal="words">{project.title}</h3>
+                  <p className="mt-2 max-w-[400px] text-xs leading-6 text-slate-400" data-motion-reveal>{project.description}</p>
                   <p className="mt-4 text-[9px] tracking-[0.06em] text-slate-500">{project.stack.join(" · ").toUpperCase()}</p>
                 </div>
                 <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full border border-white/20 text-slate-300 transition group-hover:border-white/50 group-hover:text-white">

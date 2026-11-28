@@ -104,7 +104,7 @@ export default function ComingSoonPage({ section }: { section: ComingSoonSection
             {details.number} / {details.label}
           </div>
 
-          <p className="mb-5 text-[9px] font-semibold tracking-[0.28em] text-cyan-200/70">
+          <p className="mb-5 text-[9px] font-semibold tracking-[0.28em] text-cyan-200/80" data-intro-kicker>
             COMING SOON
           </p>
 
@@ -115,7 +115,7 @@ export default function ComingSoonPage({ section }: { section: ComingSoonSection
             ref={titleRef}
           >
             Oh, this content
-            <span className="block text-cyan-100/80">is not here yet.</span>
+            <span className="block text-cyan-200/90">is not here yet.</span>
           </h1>
 
           <p
@@ -134,7 +134,7 @@ export default function ComingSoonPage({ section }: { section: ComingSoonSection
             <ArrowIcon diagonal className="size-3.5 text-cyan-200 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
 
-          <div className="mx-auto mt-12 flex max-w-[250px] items-center gap-3 text-[8px] tracking-[0.2em] text-slate-600 sm:mt-16">
+          <div className="mx-auto mt-12 flex max-w-[250px] items-center gap-3 text-[8px] tracking-[0.2em] text-slate-400 sm:mt-16" data-intro-copy>
             <svg aria-hidden="true" className="h-5 flex-1 overflow-visible" viewBox="0 0 100 20">
               <path
                 d="M1 10h22l6-6 10 12 8-8 7 3h45"

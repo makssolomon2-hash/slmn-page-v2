@@ -43,7 +43,21 @@ export default function MotionEnhancer() {
               onSplit: (split) => {
                 const targets = chars ? split.chars : words ? split.words : split.lines;
 
-                return gsap.from(targets, {
+                const reveal = gsap.timeline({
+                  scrollTrigger: {
+                    trigger: element,
+                    start: "top 90%",
+                    once: true,
+                  },
+                });
+
+                reveal.from(element, {
+                  filter: desktop ? "blur(7px)" : "blur(4px)",
+                  textShadow: "0 0 16px rgba(0, 200, 232, 0.45)",
+                  duration: 0.85,
+                  ease: "power2.out",
+                  immediateRender: false,
+                }).from(targets, {
                   ...(chars
                     ? { yPercent: 90, rotateX: -35, opacity: 0 }
                     : words
@@ -53,22 +67,21 @@ export default function MotionEnhancer() {
                   stagger: chars ? 0.014 : words ? 0.055 : 0.12,
                   ease: chars ? "power4.out" : words ? "power2.out" : "power3.out",
                   immediateRender: false,
-                  scrollTrigger: {
-                    trigger: element,
-                    start: "top 90%",
-                    once: true,
-                  },
-                });
+                }, 0);
+
+                return reveal;
               },
             });
           });
 
           gsap.utils.toArray<HTMLElement>("[data-motion-reveal]").forEach((element) => {
             const label = element.dataset.motionReveal === "label";
+            const text = element.matches("p, h1, h2, h3, h4, span");
             gsap.from(element, {
               x: label ? -12 : 0,
               y: label ? 0 : 14,
               opacity: 0,
+              ...(text ? { filter: "blur(4px)" } : {}),
               duration: 0.65,
               ease: "power2.out",
               immediateRender: false,
@@ -99,52 +112,18 @@ export default function MotionEnhancer() {
       );
 
       motion.add("(prefers-reduced-motion: reduce)", () => {
-        if (header) gsap.set(header, { autoAlpha: 1, yPercent: 0 });
         gsap.set(staticContent, { autoAlpha: 1, x: 0, y: 0, filter: "none" });
       });
 
       motion.add(
         "(max-width: 1199px), (hover: none), (pointer: coarse)",
         () => {
-          if (header) {
-            gsap.set(header, { autoAlpha: 1, yPercent: 0 });
-            delete header.dataset.scrollHidden;
-          }
           gsap.set(staticContent, {
             autoAlpha: 1,
             x: 0,
             y: 0,
             filter: "none",
           });
-
-          if (!header) return;
-
-          let previousScrollY = Math.max(window.scrollY, 0);
-          const handleScroll = () => {
-            const currentScrollY = Math.max(window.scrollY, 0);
-            const scrollDelta = currentScrollY - previousScrollY;
-            previousScrollY = currentScrollY;
-
-            if (
-              header.dataset.menuOpen === "true" ||
-              header.querySelector(":focus-visible")
-            ) {
-              header.dataset.scrollHidden = "false";
-              return;
-            }
-
-            if (currentScrollY < 80 || scrollDelta < -6) {
-              header.dataset.scrollHidden = "false";
-            } else if (scrollDelta > 6) {
-              header.dataset.scrollHidden = "true";
-            }
-          };
-
-          window.addEventListener("scroll", handleScroll, { passive: true });
-          return () => {
-            window.removeEventListener("scroll", handleScroll);
-            delete header.dataset.scrollHidden;
-          };
         },
       );
 
@@ -245,7 +224,13 @@ export default function MotionEnhancer() {
           });
         });
 
-        return () => cleanups.forEach((cleanup) => cleanup());
+        return () => {
+          cleanups.forEach((cleanup) => cleanup());
+          if (header) {
+            gsap.killTweensOf(header);
+            gsap.set(header, { clearProps: "transform,opacity,visibility" });
+          }
+        };
         },
       );
 

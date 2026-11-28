@@ -41,8 +41,8 @@ export default function AboutSection() {
             key={world.number}
           >
             <span className="text-[9px] tracking-[0.13em] text-slate-400">{world.number}</span>
-            <h3 className="mt-10 text-[clamp(1.4rem,2.8vw,1.95rem)] font-semibold text-slate-50">{world.title}</h3>
-            <p className="mt-3 max-w-[490px] text-[13px] leading-7 text-slate-400">{world.description}</p>
+            <h3 className="mt-10 text-[clamp(1.4rem,2.8vw,1.95rem)] font-semibold text-slate-50" data-split-reveal="words">{world.title}</h3>
+            <p className="mt-3 max-w-[490px] text-[13px] leading-7 text-slate-400" data-motion-reveal>{world.description}</p>
             <a className={cn(buttonVariants({ variant: "link" }), "mt-6 gap-2 text-xs font-semibold text-white")} href={world.link}>
               {world.linkLabel} <ArrowIcon />
             </a>

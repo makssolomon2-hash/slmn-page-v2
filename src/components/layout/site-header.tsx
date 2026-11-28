@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import BrandLink from "@/components/ui/brand-link";
@@ -20,7 +20,81 @@ import { cn } from "@/lib/utils";
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const mobile = window.matchMedia("(max-width: 1199px), (hover: none), (pointer: coarse)");
+    const getScrollY = () => Math.min(
+      Math.max(window.scrollY, 0),
+      Math.max(document.documentElement.scrollHeight - window.innerHeight, 0),
+    );
+    let previousScrollY = getScrollY();
+    let direction = 0;
+    let distance = 0;
+
+    const resetTracking = () => {
+      previousScrollY = getScrollY();
+      direction = 0;
+      distance = 0;
+    };
+
+    const handleScroll = () => {
+      if (!mobile.matches) return;
+
+      const currentScrollY = getScrollY();
+      const delta = currentScrollY - previousScrollY;
+      previousScrollY = currentScrollY;
+
+      if (
+        currentScrollY < 80 ||
+        header.dataset.menuOpen === "true" ||
+        header.querySelector(":focus-visible")
+      ) {
+        header.dataset.scrollHidden = "false";
+        direction = 0;
+        distance = 0;
+        return;
+      }
+
+      const nextDirection = Math.sign(delta);
+      if (!nextDirection) return;
+      if (nextDirection !== direction) {
+        direction = nextDirection;
+        distance = 0;
+      }
+      distance += Math.abs(delta);
+
+      if (distance >= 10) {
+        header.dataset.scrollHidden = direction > 0 ? "true" : "false";
+      }
+    };
+
+    const handleFocus = () => {
+      if (mobile.matches && header.querySelector(":focus-visible")) {
+        header.dataset.scrollHidden = "false";
+        resetTracking();
+      }
+    };
+
+    const handleMediaChange = () => {
+      delete header.dataset.scrollHidden;
+      resetTracking();
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    header.addEventListener("focusin", handleFocus);
+    mobile.addEventListener("change", handleMediaChange);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      header.removeEventListener("focusin", handleFocus);
+      mobile.removeEventListener("change", handleMediaChange);
+      delete header.dataset.scrollHidden;
+    };
+  }, []);
 
   const navigationItemClass =
     "relative px-3 text-[11px] duration-500 after:absolute after:inset-x-3 after:bottom-0 after:h-px after:scale-x-0 after:bg-cyan-300 after:transition-transform after:duration-500 hover:bg-white/[0.035] hover:after:scale-x-100 aria-[current=page]:text-white aria-[current=page]:after:scale-x-100";
@@ -31,6 +105,7 @@ export default function SiteHeader() {
         className="fixed inset-x-0 top-3 z-30 mx-auto grid min-h-[64px] w-[calc(100%-24px)] max-w-[1160px] grid-cols-[auto_minmax(0,1fr)] items-center gap-5 rounded-xl border border-white/10 bg-[#080808]/90 px-4 shadow-[0_16px_50px_rgba(0,0,0,0.45)] backdrop-blur-2xl min-[1081px]:w-[min(1160px,calc(100%-36px))] min-[1081px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[1081px]:gap-7"
         data-menu-open={menuOpen}
         data-site-header
+        ref={headerRef}
       >
       <BrandLink href="/" />
 
