@@ -46,7 +46,7 @@ export default function HeroWorld({
       const heroEnd = hero.offsetTop + hero.offsetHeight;
       const progress = progressBetween(scrollY, heroStart, heroEnd);
 
-      shade.style.opacity = (0.28 * progress).toFixed(3);
+      shade.style.opacity = (0.8 * progress).toFixed(3);
       background.style.setProperty(
         "--background-blur",
         `${(2 + 2 * progress).toFixed(1)}px`,
