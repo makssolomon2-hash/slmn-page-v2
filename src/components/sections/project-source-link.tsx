@@ -1,6 +1,6 @@
 "use client";
 
-import posthog from "posthog-js";
+import { withPostHog } from "@/lib/posthog";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -14,14 +14,11 @@ export default function ProjectSourceLink({
   repository,
 }: ProjectSourceLinkProps) {
   function captureProjectSourceOpened() {
-    if (
-      process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN &&
-      process.env.NEXT_PUBLIC_POSTHOG_HOST
-    ) {
+    withPostHog((posthog) => {
       posthog.capture("project_source_opened", {
         project_category: category,
       });
-    }
+    });
   }
 
   return (

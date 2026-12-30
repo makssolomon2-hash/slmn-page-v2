@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import posthog from "posthog-js";
+import { withPostHog } from "@/lib/posthog";
 import { Button } from "@/components/ui/button";
 
 type CatalogItem = {
@@ -38,15 +38,12 @@ export default function ProviderWorkspace() {
       ...currentItems,
     ]);
     setNextId((currentId) => currentId + 1);
-    if (
-      process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN &&
-      process.env.NEXT_PUBLIC_POSTHOG_HOST
-    ) {
+    withPostHog((posthog) => {
       posthog.capture("catalog_preview_item_added", {
         category,
         preview_item_count: items.length + 1,
       });
-    }
+    });
     setTitle("");
     setDescription("");
     setMessage("Added to this preview. It has not been published or saved.");

@@ -1,42 +1,43 @@
-import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
-import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs";
-import { resourceFromAttributes } from "@opentelemetry/resources";
+import type { LoggerProvider } from "@opentelemetry/sdk-logs";
 
-const projectToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
-const ingestionHost = process.env.NEXT_PUBLIC_POSTHOG_HOST;
-const exporter =
-  projectToken && ingestionHost
-    ? new OTLPLogExporter({
-        url: `${ingestionHost.replace(/\/$/, "")}/i/v1/logs`,
-        headers: {
-          Authorization: `Bearer ${projectToken}`,
-          "Content-Type": "application/json",
-        },
-      })
-    : undefined;
+export let loggerProvider: LoggerProvider | undefined;
+// Only explicitly emitted records go to PostHog. Logging is optional.
+export let posthogLog: ReturnType<LoggerProvider["getLogger"]> = {
+  enabled: () => false,
+  emit: () => {},
+};
 
-export const loggerProvider = new LoggerProvider({
-  resource: resourceFromAttributes({
-    "service.name": "slmn-web-page",
-  }),
-  processors: exporter ? [new BatchLogRecordProcessor({ exporter })] : [],
-});
+export async function register() {
+  if (process.env.NEXT_RUNTIME !== "nodejs" || loggerProvider) return;
 
-// Only purpose-written records emitted through this logger are exported to PostHog.
-export const posthogLog = loggerProvider.getLogger("slmn-web-page-posthog");
+  const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+  const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
+  if (!token || !host) return;
 
-export function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  try {
+    const [
+      { OTLPLogExporter },
+      { BatchLogRecordProcessor, LoggerProvider },
+      { resourceFromAttributes },
+    ] = await Promise.all([
+      import("@opentelemetry/exporter-logs-otlp-http"),
+      import("@opentelemetry/sdk-logs"),
+      import("@opentelemetry/resources"),
+    ]);
 
-  if (!projectToken && process.env.NODE_ENV !== "production") {
-    console.warn(
-      "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is configured",
-    );
-  }
-
-  if (!ingestionHost && process.env.NODE_ENV !== "production") {
-    console.warn(
-      "NEXT_PUBLIC_POSTHOG_HOST variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_HOST is configured",
-    );
+    const exporter = new OTLPLogExporter({
+      url: host.replace(/\/$/, "") + "/i/v1/logs",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+    });
+    loggerProvider = new LoggerProvider({
+      resource: resourceFromAttributes({ "service.name": "slmn-web-page" }),
+      processors: [new BatchLogRecordProcessor({ exporter })],
+    });
+    posthogLog = loggerProvider.getLogger("slmn-web-page-posthog");
+  } catch {
+    console.warn("PostHog server logging could not start.");
   }
 }

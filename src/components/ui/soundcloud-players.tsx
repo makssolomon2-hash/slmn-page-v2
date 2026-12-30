@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import posthog from "posthog-js";
+import { withPostHog } from "@/lib/posthog";
 import { Button } from "@/components/ui/button";
 import { soundcloudProfiles } from "@/data/portfolio";
 
@@ -10,14 +10,11 @@ export default function SoundCloudPlayers() {
 
   function loadPlayers() {
     setLoaded(true);
-    if (
-      process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN &&
-      process.env.NEXT_PUBLIC_POSTHOG_HOST
-    ) {
+    withPostHog((posthog) => {
       posthog.capture("soundcloud_players_loaded", {
         profile_count: soundcloudProfiles.length,
       });
-    }
+    });
   }
 
   return (

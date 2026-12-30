@@ -28,8 +28,10 @@ SoundCloud profile links are maintained in `src/data/portfolio.ts` and are
 shared by the navigation, music sections, and footer.
 The SoundCloud player user IDs come from SoundCloud's profile embed response;
 players load only after a visitor chooses to load them and never autoplay.
-The music visual loads Three.js when it approaches the viewport and provides a
-static fallback when WebGL is unavailable.
+The music visual uses an SVG record with a CSS rotation that respects reduced
+motion. It does not initialize a second renderer. The separate SLMN particle
+intro uses canvas, with GSAP and Lenis preserving the homepage entrance and
+scroll timing. Section headings use one shared observer and CSS keyframes.
 
 ## File Structure
 

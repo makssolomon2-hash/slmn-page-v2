@@ -1,244 +1,95 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import { createTextIntro } from "@/lib/text-intro";
 
-export default function MotionEnhancer() {
+function observeHeadings(root: HTMLElement) {
+  if (!("IntersectionObserver" in window)) return;
+
+  // Start just before the viewport edge. Never hide text while waiting for JS,
+  // on restored scroll positions or after a jump straight to a section.
+  let initial = true;
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      if (!initial && entry.boundingClientRect.top > window.innerHeight * 0.65) {
+        entry.target.setAttribute("data-heading", "enter");
+      }
+      observer.unobserve(entry.target);
+    }
+    initial = false;
+  }, { rootMargin: "0px 0px 24px" });
+
+  const headings = root.querySelectorAll('[data-heading="scroll"]');
+  headings.forEach((heading) => observer.observe(heading));
+  return () => {
+    observer.disconnect();
+    headings.forEach((heading) => heading.setAttribute("data-heading", "scroll"));
+  };
+}
+
+function smoothScroll(header: HTMLElement | null) {
+  // The SLMN dissolve and shade follow this exact scroll interpolation.
+  const lenis = new Lenis({ anchors: true, lerp: 0.1 });
+  const raf = (time: number) => lenis.raf(time * 1000);
+  const updateScroll = (instance: Lenis) => {
+    ScrollTrigger.update();
+    if (!header || header.dataset.menuOpen === "true") return;
+    if (instance.scroll >= 80 && instance.direction === 0) return;
+    const hide = instance.scroll >= 80 && instance.direction === 1;
+    if (hide && header.matches(":focus-within")) return;
+    if (header.dataset.scrollHidden !== String(hide)) {
+      header.dataset.scrollHidden = String(hide);
+    }
+  };
+
+  if (header) header.dataset.scrollHidden = String(window.scrollY >= 80);
+  lenis.on("scroll", updateScroll);
+  gsap.ticker.add(raf);
+
+  return () => {
+    gsap.ticker.remove(raf);
+    lenis.off("scroll", updateScroll);
+    lenis.destroy();
+    if (header) delete header.dataset.scrollHidden;
+  };
+}
+
+export default function MotionShell({
+  children,
+  className = "site-shell",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+
     gsap.registerPlugin(ScrollTrigger, SplitText);
+    const media = gsap.matchMedia();
+    const desktop = "(min-width: 1200px) and (hover: hover) and (pointer: fine)";
+    const motion = "(prefers-reduced-motion: no-preference)";
 
-    const context = gsap.context(() => {
-      const motion = gsap.matchMedia();
-      const header = document.querySelector<HTMLElement>("[data-site-header]");
-      const staticContent = "[data-reveal], [data-footer-main]";
-
-      motion.add(
-        {
-          motion: "(prefers-reduced-motion: no-preference)",
-          desktop: "(min-width: 1200px) and (hover: hover) and (pointer: fine)",
-        },
-        (mediaContext) => {
-          if (!mediaContext.conditions?.motion) return;
-
-          const desktop = mediaContext.conditions.desktop;
-          const heroIntro = document.querySelector<HTMLElement>("[data-hero-intro]");
-          const heroTitle = heroIntro?.querySelector<HTMLElement>("#hero-title");
-          const revertHeroIntro = heroIntro && heroTitle
-            ? createTextIntro(heroIntro, heroTitle, !!desktop, heroIntro)
-            : undefined;
-          const splits = gsap.utils.toArray<HTMLElement>("[data-split-reveal]").map((element) => {
-            const style = element.dataset.splitReveal;
-            const chars = style === "chars" && desktop;
-            const words = style === "words" || (style === "chars" && !desktop);
-
-            return SplitText.create(element, {
-              type: chars ? "lines,words,chars" : words ? "lines,words" : "lines",
-              mask: "lines",
-              aria: "auto",
-              autoSplit: true,
-              onSplit: (split) => {
-                const targets = chars ? split.chars : words ? split.words : split.lines;
-
-                const reveal = gsap.timeline({
-                  scrollTrigger: {
-                    trigger: element,
-                    start: "top 90%",
-                    once: true,
-                  },
-                });
-
-                reveal.from(element, {
-                  filter: desktop ? "blur(7px)" : "blur(4px)",
-                  textShadow: "0 0 16px rgba(0, 200, 232, 0.45)",
-                  duration: 0.85,
-                  ease: "power2.out",
-                  immediateRender: false,
-                }).from(targets, {
-                  ...(chars
-                    ? { yPercent: 90, rotateX: -35, opacity: 0 }
-                    : words
-                      ? { x: -16, yPercent: 20, opacity: 0 }
-                      : { yPercent: 100, opacity: 0.2 }),
-                  duration: chars ? 0.8 : words ? 0.65 : 0.85,
-                  stagger: chars ? 0.014 : words ? 0.055 : 0.12,
-                  ease: chars ? "power4.out" : words ? "power2.out" : "power3.out",
-                  immediateRender: false,
-                }, 0);
-
-                return reveal;
-              },
-            });
-          });
-
-          gsap.utils.toArray<HTMLElement>("[data-motion-reveal]").forEach((element) => {
-            const label = element.dataset.motionReveal === "label";
-            const text = element.matches("p, h1, h2, h3, h4, span");
-            gsap.from(element, {
-              x: label ? -12 : 0,
-              y: label ? 0 : 14,
-              opacity: 0,
-              ...(text ? { filter: "blur(4px)" } : {}),
-              duration: 0.65,
-              ease: "power2.out",
-              immediateRender: false,
-              scrollTrigger: { trigger: element, start: "top 92%", once: true },
-            });
-          });
-
-          gsap.utils.toArray<HTMLElement>("[data-motion-group]").forEach((group) => {
-            const items = group.querySelectorAll<HTMLElement>(":scope > [data-motion-item]");
-            if (!items.length) return;
-
-            gsap.from(items, {
-              y: 14,
-              opacity: 0,
-              duration: 0.55,
-              stagger: 0.055,
-              ease: "power2.out",
-              immediateRender: false,
-              scrollTrigger: { trigger: group, start: "top 88%", once: true },
-            });
-          });
-
-          return () => {
-            revertHeroIntro?.();
-            splits.forEach((split) => split.revert());
-          };
-        },
-      );
-
-      motion.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set(staticContent, { autoAlpha: 1, x: 0, y: 0, filter: "none" });
-      });
-
-      motion.add(
-        "(max-width: 1199px), (hover: none), (pointer: coarse)",
-        () => {
-          gsap.set(staticContent, {
-            autoAlpha: 1,
-            x: 0,
-            y: 0,
-            filter: "none",
-          });
-        },
-      );
-
-      motion.add(
-        "(prefers-reduced-motion: no-preference) and (min-width: 1200px) and (hover: hover) and (pointer: fine)",
-        () => {
-        const cleanups: (() => void)[] = [];
-        const lenis = new Lenis({ anchors: true, lerp: 0.1 });
-        let headerHidden = window.scrollY >= 80;
-
-        if (header) {
-          gsap.set(header, {
-            autoAlpha: headerHidden ? 0 : 1,
-            yPercent: headerHidden ? -140 : 0,
-          });
-        }
-
-        const setHeaderVisible = (visible: boolean) => {
-          if (!header || header.dataset.menuOpen === "true" || (!visible && header.matches(":focus-within"))) {
-            return;
-          }
-
-          const shouldHide = !visible;
-          if (shouldHide === headerHidden) return;
-          headerHidden = shouldHide;
-          gsap.to(header, {
-            autoAlpha: visible ? 1 : 0,
-            yPercent: visible ? 0 : -140,
-            duration: visible ? 0.35 : 0.3,
-            ease: visible ? "power3.out" : "power2.in",
-            overwrite: "auto",
-          });
-        };
-
-        const updateScroll = (instance: Lenis) => {
-          ScrollTrigger.update();
-          if (instance.scroll < 80 || instance.direction === -1) {
-            setHeaderVisible(true);
-          } else if (instance.direction === 1) {
-            setHeaderVisible(false);
-          }
-        };
-        const raf = (time: number) => lenis.raf(time * 1000);
-        lenis.on("scroll", updateScroll);
-        gsap.ticker.add(raf);
-        cleanups.push(() => {
-          gsap.ticker.remove(raf);
-          lenis.off("scroll", updateScroll);
-          lenis.destroy();
-        });
-
-        gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
-          gsap.fromTo(
-            element,
-            { y: 24, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.72,
-              ease: "power2.out",
-              immediateRender: false,
-              scrollTrigger: { trigger: element, start: "top 88%", once: true },
-            },
-          );
-        });
-
-        gsap.from("[data-footer-main]", {
-          y: 28,
-          opacity: 0,
-          duration: 0.8,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: "[data-site-footer]",
-            start: "top 90%",
-            once: true,
-          },
-        });
-
-        const magneticLinks = gsap.utils.toArray<HTMLElement>("[data-magnetic-link]");
-        magneticLinks.forEach((link) => {
-          const xTo = gsap.quickTo(link, "x", { duration: 0.55, ease: "power2.out" });
-          const yTo = gsap.quickTo(link, "y", { duration: 0.55, ease: "power2.out" });
-          const move = (event: PointerEvent) => {
-            const bounds = link.getBoundingClientRect();
-            xTo((event.clientX - bounds.left - bounds.width / 2) * 0.04);
-            yTo((event.clientY - bounds.top - bounds.height / 2) * 0.06);
-          };
-          const reset = () => {
-            xTo(0);
-            yTo(0);
-          };
-          link.addEventListener("pointermove", move);
-          link.addEventListener("pointerleave", reset);
-          cleanups.push(() => {
-            link.removeEventListener("pointermove", move);
-            link.removeEventListener("pointerleave", reset);
-            gsap.killTweensOf(link);
-          });
-        });
-
-        return () => {
-          cleanups.forEach((cleanup) => cleanup());
-          if (header) {
-            gsap.killTweensOf(header);
-            gsap.set(header, { clearProps: "transform,opacity,visibility" });
-          }
-        };
-        },
-      );
-
-      return () => motion.revert();
+    media.add(motion, () => observeHeadings(root));
+    media.add({ motion, desktop }, ({ conditions }) => {
+      if (!conditions?.motion) return;
+      const intro = root.querySelector<HTMLElement>("[data-hero-intro]");
+      const title = intro?.querySelector<HTMLElement>("#hero-title");
+      if (intro && title) return createTextIntro(intro, title, !!conditions.desktop, intro);
     });
+    media.add(`${motion} and ${desktop}`, () =>
+      smoothScroll(root.querySelector("[data-site-header]")),
+    );
 
-    return () => context.revert();
+    return () => media.revert();
   }, []);
 
-  return null;
+  return <div className={className} id="top" ref={ref}>{children}</div>;
 }

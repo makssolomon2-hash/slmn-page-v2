@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import gsap from "gsap";
-import { SplitText } from "gsap/SplitText";
 import SiteHeader from "@/components/layout/site-header";
 import { ArrowIcon } from "@/components/ui/icons";
 import HeroWorld from "@/components/ui/hero-world";
-import { createTextIntro } from "@/lib/text-intro";
+import "./coming-soon-page.css";
 
 type ComingSoonSection = "development" | "music" | "studio" | "learn" | "video";
 
@@ -20,64 +18,52 @@ const sections: Record<ComingSoonSection, { number: string; label: string; title
   video: { number: "05", label: "VIDEO", title: "video" },
 };
 
+const headline = ["Oh, this content", "is not here yet."];
+const words = (line: string) => line.split(" ");
+const letters = (line: string) => line.replaceAll(" ", "");
+
+// Give the browser both breakpoints' stagger indices without measuring the DOM.
+// The cyan line continues the first line's sequence.
+function titleLine(line: string, previous = "") {
+  const wordOffset = previous ? words(previous).length : 0;
+  let letterIndex = letters(previous).length;
+
+  return words(line).map((word, index) => {
+    const start = letterIndex;
+    letterIndex += word.length;
+    return (
+      <Fragment key={index}>
+        {index > 0 && " "}
+        <span data-word="" style={{ "--word": wordOffset + index } as CSSProperties}>
+          {Array.from(word, (letter, i) => (
+            <span key={i} data-letter="" style={{ "--letter": start + i } as CSSProperties}>
+              {letter}
+            </span>
+          ))}
+        </span>
+      </Fragment>
+    );
+  });
+}
+
+const firstLine = titleLine(headline[0]);
+const secondLine = titleLine(headline[1], headline[0]);
+const title = headline.join(" ");
+const stagger = {
+  "--word-tail": `${(words(title).length - 1) * 60}ms`,
+  "--letter-tail": `${(letters(title).length - 1) * 18}ms`,
+} as CSSProperties;
+
 export default function ComingSoonPage({ section }: { section: ComingSoonSection }) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
   const details = sections[section];
   const titleId = `${section}-coming-soon-title`;
   const isInactive = usePathname() !== `/${section}`;
 
-  useEffect(() => {
-    if (isInactive) return;
-
-    const root = rootRef.current;
-    const title = titleRef.current;
-    if (!root || !title) return;
-
-    gsap.registerPlugin(SplitText);
-    const media = gsap.matchMedia();
-
-    media.add(
-      {
-        motion: "(prefers-reduced-motion: no-preference)",
-        desktop: "(min-width: 1200px) and (hover: hover) and (pointer: fine)",
-      },
-      (context) => {
-        if (!context.conditions?.motion) return;
-
-        const revertIntro = createTextIntro(root, title, !!context.conditions.desktop);
-
-        const orbit = gsap.to("[data-coming-soon-orbit]", {
-          rotation: 360,
-          duration: 54,
-          ease: "none",
-          repeat: -1,
-          transformOrigin: "50% 50%",
-        });
-        const trace = gsap.fromTo(
-          "[data-coming-soon-trace]",
-          { strokeDashoffset: 1 },
-          { strokeDashoffset: 0, duration: 1.8, delay: 0.6, ease: "power2.out" },
-        );
-
-        return () => {
-          revertIntro();
-          orbit.kill();
-          trace.kill();
-        };
-      },
-      root,
-    );
-
-    return () => media.revert();
-  }, [isInactive, section]);
-
   return (
     <div
       aria-hidden={isInactive}
-      className="site-shell min-h-svh"
+      className="site-shell min-h-svh coming-soon-page"
       inert={isInactive}
-      ref={rootRef}
     >
       <HeroWorld />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -95,7 +81,7 @@ export default function ComingSoonPage({ section }: { section: ComingSoonSection
       <SiteHeader />
 
       <main className="relative z-10 grid min-h-svh place-items-center px-5 pb-12 pt-28 text-center sm:px-8 sm:pt-24">
-        <section aria-labelledby={titleId} className="mx-auto w-full max-w-[920px]">
+        <section aria-labelledby={titleId} className="mx-auto w-full max-w-[920px]" style={stagger}>
           <div
             className="mb-8 inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.035] px-4 py-2 text-[9px] font-semibold tracking-[0.16em] text-slate-400 backdrop-blur-xl"
             data-intro-kicker
@@ -109,13 +95,12 @@ export default function ComingSoonPage({ section }: { section: ComingSoonSection
           </p>
 
           <h1
-            aria-label="Oh, this content is not here yet."
+            aria-label={title}
             className="mx-auto max-w-[850px] text-balance text-[clamp(2.65rem,8vw,6.6rem)] font-semibold leading-[0.98] tracking-[-0.065em] text-white [perspective:900px]"
             id={titleId}
-            ref={titleRef}
           >
-            Oh, this content
-            <span className="block text-cyan-200/90">is not here yet.</span>
+            <span aria-hidden="true">{firstLine}</span>{" "}
+            <span aria-hidden="true" className="block text-cyan-200/90">{secondLine}</span>
           </h1>
 
           <p

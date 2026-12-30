@@ -22,7 +22,7 @@ export default function ProjectDetail({ project }: { project: ArchivePost }) {
 
         <section className="py-16 sm:py-28" aria-labelledby="project-title">
           <p className="text-[9px] tracking-[0.16em] text-cyan-300">SELECTED WORK / {project.category}</p>
-          <h1 className="mt-5 max-w-[880px] text-[46px] font-semibold leading-[0.98] text-slate-50 sm:text-[76px] lg:text-[106px]">
+          <h1 id="project-title" className="mt-5 max-w-[880px] text-[clamp(2rem,10vw,46px)] [overflow-wrap:anywhere] font-semibold leading-[0.98] text-slate-50 sm:text-[76px] lg:text-[106px]">
             {project.title}
           </h1>
           <p className="mt-5 max-w-[620px] text-base leading-7 text-slate-400 sm:text-lg">
@@ -30,7 +30,7 @@ export default function ProjectDetail({ project }: { project: ArchivePost }) {
           </p>
           {project.screenshot ? (
             <div className="relative mt-10 aspect-[1.85] overflow-hidden rounded-lg border border-white/10 bg-[#080808] sm:mt-14">
-              <Image alt={project.screenshot.alt} className="object-contain" fill sizes="(max-width: 1208px) calc(100vw - 48px), 1160px" src={project.screenshot.src} />
+              <Image alt={project.screenshot.alt} className="object-contain" fill loading="eager" sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1208px) calc(100vw - 48px), 1160px" src={project.screenshot.src} />
             </div>
           ) : (
             <ProjectArtwork cover={project.cover} title={project.title} />

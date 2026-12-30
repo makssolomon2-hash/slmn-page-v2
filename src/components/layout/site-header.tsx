@@ -28,6 +28,11 @@ export default function SiteHeader() {
     if (!header) return;
 
     const mobile = window.matchMedia("(max-width: 1199px), (hover: none), (pointer: coarse)");
+    const setHidden = (hidden: boolean) => {
+      if (header.dataset.scrollHidden !== String(hidden)) {
+        header.dataset.scrollHidden = String(hidden);
+      }
+    };
     const getScrollY = () => Math.min(
       Math.max(window.scrollY, 0),
       Math.max(document.documentElement.scrollHeight - window.innerHeight, 0),
@@ -43,8 +48,6 @@ export default function SiteHeader() {
     };
 
     const handleScroll = () => {
-      if (!mobile.matches) return;
-
       const currentScrollY = getScrollY();
       const delta = currentScrollY - previousScrollY;
       previousScrollY = currentScrollY;
@@ -54,7 +57,7 @@ export default function SiteHeader() {
         header.dataset.menuOpen === "true" ||
         header.querySelector(":focus-visible")
       ) {
-        header.dataset.scrollHidden = "false";
+        setHidden(false);
         direction = 0;
         distance = 0;
         return;
@@ -69,23 +72,29 @@ export default function SiteHeader() {
       distance += Math.abs(delta);
 
       if (distance >= 10) {
-        header.dataset.scrollHidden = direction > 0 ? "true" : "false";
+        setHidden(direction > 0);
       }
     };
 
     const handleFocus = () => {
       if (mobile.matches && header.querySelector(":focus-visible")) {
-        header.dataset.scrollHidden = "false";
+        setHidden(false);
         resetTracking();
       }
     };
 
     const handleMediaChange = () => {
-      delete header.dataset.scrollHidden;
-      resetTracking();
+      window.removeEventListener("scroll", handleScroll);
+      if (mobile.matches) {
+        setHidden(false);
+        resetTracking();
+        window.addEventListener("scroll", handleScroll, { passive: true });
+      } else {
+        delete header.dataset.scrollHidden;
+      }
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleMediaChange();
     header.addEventListener("focusin", handleFocus);
     mobile.addEventListener("change", handleMediaChange);
     return () => {
@@ -114,7 +123,6 @@ export default function SiteHeader() {
           <Link
             aria-current={pathname === item.href ? "page" : undefined}
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }), navigationItemClass)}
-            data-magnetic-link
             href={item.href}
             key={item.href}
           >
@@ -126,7 +134,7 @@ export default function SiteHeader() {
       <div className="flex items-center justify-self-end gap-2 max-[1080px]:hidden">
         {socialLinks.map((social) => (
           <Button asChild key={social.kind} size="icon" variant="ghost">
-            <a aria-label={social.label} data-magnetic-link href={social.href} rel="noreferrer" target="_blank" title={social.label}>
+            <a aria-label={social.label} href={social.href} rel="noreferrer" target="_blank" title={social.label}>
               <span className="size-4"><SocialIcon kind={social.kind} /></span>
             </a>
           </Button>
@@ -137,7 +145,7 @@ export default function SiteHeader() {
       <div className="hidden justify-self-end max-[1080px]:block">
         <DropdownMenu modal={false} onOpenChange={setMenuOpen} open={menuOpen}>
           <DropdownMenuTrigger asChild>
-            <Button aria-label="Open navigation menu" className="gap-3" variant="outline">
+            <Button aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} className="gap-3" variant="outline">
               Menu <span aria-hidden="true" className="text-base leading-none">{menuOpen ? "×" : "≡"}</span>
             </Button>
           </DropdownMenuTrigger>

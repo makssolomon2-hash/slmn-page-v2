@@ -16,10 +16,9 @@ const footerLinks = [
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-black backdrop-blur-xl" data-site-footer>
+    <footer className="border-t border-white/10 bg-black">
       <div
         className="mx-auto grid w-[calc(100%-48px)] max-w-[1160px] grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto] lg:gap-32 lg:py-14"
-        data-footer-main
       >
         <div className="sm:col-span-2 lg:col-span-1">
           <BrandLink href="/" />
@@ -32,20 +31,19 @@ export default function SiteFooter() {
           </a>
         </div>
 
-        <div className="grid content-start gap-3" data-motion-group>
-          <span className="mb-1 text-[8px] tracking-[0.14em] text-slate-500" data-motion-item>EXPLORE</span>
+        <div className="grid content-start gap-3">
+          <span className="mb-1 text-[8px] tracking-[0.14em] text-slate-500">EXPLORE</span>
           {footerLinks.map((link) => (
-            <Link className={cn(buttonVariants({ variant: "link" }), "justify-start text-[11px]")} data-motion-item href={link.href} key={link.href}>
+            <Link className={cn(buttonVariants({ variant: "link" }), "justify-start text-[11px]")} href={link.href} key={link.href}>
               {link.label}
             </Link>
           ))}
         </div>
 
-        <div className="grid content-start gap-3" data-motion-group>
-          <span className="mb-1 text-[8px] tracking-[0.14em] text-slate-500" data-motion-item>ELSEWHERE</span>
+        <div className="grid content-start gap-3">
+          <span className="mb-1 text-[8px] tracking-[0.14em] text-slate-500">ELSEWHERE</span>
           <a
             className={cn(buttonVariants({ variant: "link" }), "justify-start gap-2 text-[11px]")}
-            data-motion-item
             href="https://github.com/makssolomon2-hash"
             rel="noreferrer"
             target="_blank"
@@ -55,7 +53,6 @@ export default function SiteFooter() {
           </a>
           <a
             className={cn(buttonVariants({ variant: "link" }), "justify-start gap-2 text-[11px]")}
-            data-motion-item
             href="https://discord.com"
             rel="noreferrer"
             target="_blank"
@@ -66,7 +63,6 @@ export default function SiteFooter() {
           {soundcloudProfiles.map((profile) => (
             <a
               className={cn(buttonVariants({ variant: "link" }), "justify-start gap-2 text-[11px]")}
-              data-motion-item
               href={profile.href}
               key={profile.href}
               rel="noreferrer"

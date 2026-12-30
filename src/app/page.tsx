@@ -1,4 +1,4 @@
-import MotionEnhancer from "@/components/layout/motion-enhancer";
+import MotionShell from "@/components/layout/motion-enhancer";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PostHogPageView from "@/components/analytics/posthog-page-view";
@@ -16,8 +16,7 @@ export default function Home() {
   return (
     <>
       <PostHogPageView />
-      <MotionEnhancer />
-      <div className="site-shell" id="top">
+      <MotionShell>
         <a
           className="fixed left-3 top-3 z-30 -translate-y-[150%] rounded-md bg-cyan-400 px-4 py-3 text-sm font-bold text-slate-950 focus:translate-y-0 focus:outline-2 focus:outline-offset-4 focus:outline-cyan-300"
           href="#main-content"
@@ -41,7 +40,7 @@ export default function Home() {
           </div>
         </main>
         <SiteFooter />
-      </div>
+      </MotionShell>
     </>
   );
 }

@@ -33,12 +33,12 @@ export const socialLinks = [
 ] as const;
 
 const featuredProjectSlugs = [
-  "dj-digger-web-ui",
-  "cloudy",
   "macbook-landing",
   "mobbin-remake",
-  "frontend-starter",
   "ai-website-builder",
+  "frontend-starter",
+  "cloudy",
+  "dj-digger-web-ui",
 ];
 
 export const featuredProjects = featuredProjectSlugs.flatMap((slug, index) => {

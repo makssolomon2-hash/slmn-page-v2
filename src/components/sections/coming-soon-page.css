@@ -1,0 +1,151 @@
+/* This sequence belongs only to the five coming-soon routes. */
+@property --coming-glow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes coming-lift {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(var(--rise));
+    filter: blur(var(--softness, 4px));
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes coming-focusTitle {
+  from { --coming-glow: 1; filter: blur(var(--title-blur)); }
+  to { --coming-glow: 0; filter: blur(0); }
+}
+
+@keyframes coming-turnIn {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(105%) rotateX(-38deg);
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) rotateX(0);
+  }
+}
+
+@keyframes coming-orbit {
+  to { rotate: 1turn; }
+}
+
+@keyframes coming-trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coming-soon-page:not([inert]) {
+    --title-blur: 4px;
+    --ease-copy: cubic-bezier(0.165, 0.84, 0.44, 1);
+    --ease-title: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* Sample the original quartic and quintic easing curves. */
+  @supports (animation-timing-function: linear(0, 1)) {
+    .coming-soon-page:not([inert]) {
+      --ease-copy: linear(
+        0, 0.11926, 0.22752, 0.32548, 0.41382, 0.49318, 0.56419, 0.62747,
+        0.68359, 0.73312, 0.7766, 0.81453, 0.84741, 0.87572, 0.89989, 0.92035,
+        0.9375, 0.95172, 0.96336, 0.97276, 0.98022, 0.98604, 0.99046, 0.99374,
+        0.99609, 0.99771, 0.99876, 0.9994, 0.99976, 0.99992, 0.99998, 1,
+        1
+      );
+      --ease-title: linear(
+        0, 0.09992, 0.19168, 0.2758, 0.35277, 0.42305, 0.48709, 0.54531,
+        0.59812, 0.64591, 0.68903, 0.72785, 0.7627, 0.79387, 0.82168, 0.84641,
+        0.86831, 0.88764, 0.90463, 0.9195, 0.93246, 0.94369, 0.95337, 0.96167,
+        0.96875, 0.97474, 0.97977, 0.98397, 0.98744, 0.99028, 0.99258, 0.99443,
+        0.99588, 0.99702, 0.99789, 0.99854, 0.99902, 0.99937, 0.99961, 0.99977,
+        0.99987, 0.99993, 0.99997, 0.99999, 1, 1, 1, 1,
+        1
+      );
+    }
+  }
+
+  .coming-soon-page:not([inert]) main section {
+    --tail: var(--word-tail);
+  }
+
+  .coming-soon-page:not([inert]) [data-intro-kicker] {
+    --rise: 12px;
+    animation: coming-lift 550ms var(--ease-copy) backwards;
+  }
+
+  .coming-soon-page:not([inert]) p[data-intro-kicker] {
+    animation-delay: 100ms;
+  }
+
+  .coming-soon-page:not([inert]) h1 {
+    animation: coming-focusTitle 820ms var(--ease-copy) 430ms backwards;
+    text-shadow: 0 0 calc(18px * var(--coming-glow))
+      rgb(0 calc(200 * var(--coming-glow)) calc(232 * var(--coming-glow)) / calc(0.55 * var(--coming-glow)));
+  }
+
+  .coming-soon-page:not([inert]) [data-word] {
+    display: inline-block;
+    position: relative;
+    animation: coming-turnIn 820ms var(--ease-title) calc(430ms + var(--word) * 60ms) backwards;
+  }
+
+  .coming-soon-page:not([inert]) [data-letter] {
+    display: contents;
+  }
+
+  @media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+    .coming-soon-page:not([inert]) {
+      --title-blur: 8px;
+    }
+
+    .coming-soon-page:not([inert]) main section {
+      --tail: var(--letter-tail);
+    }
+
+    .coming-soon-page:not([inert]) [data-word] {
+      display: contents;
+      animation: none;
+    }
+
+    .coming-soon-page:not([inert]) [data-letter] {
+      display: inline-block;
+      position: relative;
+      animation: coming-turnIn 820ms var(--ease-title) calc(430ms + var(--letter) * 18ms) backwards;
+    }
+  }
+
+  .coming-soon-page:not([inert]) [data-intro-copy] {
+    --rise: 14px;
+    --softness: 5px;
+    animation: coming-lift 700ms var(--ease-copy) calc(950ms + var(--tail)) backwards;
+  }
+
+  .coming-soon-page:not([inert]) div[data-intro-copy] {
+    animation-delay: calc(1050ms + var(--tail));
+  }
+
+  .coming-soon-page:not([inert]) [data-intro-action] {
+    --rise: 10px;
+    animation: coming-lift 550ms var(--ease-copy) calc(1530ms + var(--tail)) backwards;
+  }
+
+  .coming-soon-page:not([inert]) [data-coming-soon-orbit] {
+    animation: coming-orbit 54s linear infinite;
+  }
+
+  .coming-soon-page:not([inert]) [data-coming-soon-trace] {
+    animation: coming-trace 1.8s cubic-bezier(0.333333, 1, 0.666667, 1) 600ms backwards;
+  }
+}

@@ -15,7 +15,6 @@ type Particle = {
   vy: number;
   size: number;
   phase: number;
-  ambient: boolean;
   pale: boolean;
 };
 
@@ -43,7 +42,9 @@ export default function SignalParticleField({
     );
     let width = 1;
     let height = 1;
-    let particles: Particle[] = [];
+    let ambient: Particle[] = [];
+    const glyphByColor: Particle[][] = [[], []];
+    const ambientByColor: Particle[][] = [[], []];
     let animationFrame = 0;
     let lastTime = performance.now();
     let lastFrame = lastTime;
@@ -146,7 +147,7 @@ export default function SignalParticleField({
       }
 
       const glyphCount = Math.min(glyphPoints.length, 4200);
-      particles = glyphPoints.slice(0, glyphCount).map(({ x, y }) => ({
+      const glyphs = glyphPoints.slice(0, glyphCount).map(({ x, y }) => ({
         x: Math.random() * width,
         y: Math.random() * height,
         startX: Math.random() * width,
@@ -159,10 +160,10 @@ export default function SignalParticleField({
         vy: 0,
         size: 0.65 + Math.random() * 1.25,
         phase: Math.random() * Math.PI * 2,
-        ambient: false,
         pale: Math.random() > 0.72,
       }));
 
+      ambient = [];
       const ambientCount = lightweightMotion.matches
         ? Math.min(420, Math.max(180, Math.ceil((width * height) / 2200)))
         : Math.min(4200, Math.max(1500, Math.ceil((width * height) / 260)));
@@ -171,7 +172,7 @@ export default function SignalParticleField({
         const speed = 90 + Math.random() * 390;
         const x = Math.random() * width;
         const y = Math.random() * height;
-        particles.push({
+        ambient.push({
           x,
           y,
           startX: x,
@@ -184,9 +185,13 @@ export default function SignalParticleField({
           vy: Math.sin(angle) * speed,
           size: 0.55 + Math.random() * 1.4,
           phase: Math.random() * Math.PI * 2,
-          ambient: true,
           pale: Math.random() > 0.74,
         });
+      }
+      // Bucket once per resize, retaining particle references and the original draw order.
+      for (const [index, pale] of [false, true].entries()) {
+        glyphByColor[index] = glyphs.filter((particle) => particle.pale === pale);
+        ambientByColor[index] = ambient.filter((particle) => particle.pale === pale);
       }
     };
 
@@ -213,8 +218,7 @@ export default function SignalParticleField({
 
       if (ambientAlpha > 0.05 && !reducedMotion.matches) {
         ambientContext.beginPath();
-        for (const particle of particles) {
-          if (!particle.ambient) continue;
+        for (const particle of ambient) {
           const nextX = particle.x + particle.vx * dt;
           const nextY = particle.y + particle.vy * dt;
           ambientContext.moveTo(particle.x, particle.y);
@@ -230,13 +234,16 @@ export default function SignalParticleField({
           if (!lightweight) {
             const dx = particle.x - pointerX;
             const dy = particle.y - pointerY;
-            const distance = Math.hypot(dx, dy);
+            const distance = Math.abs(dx) < 150 && Math.abs(dy) < 150 ? Math.hypot(dx, dy) : 0;
             if (distance > 0 && distance < 150) {
               const force = (1 - distance / 150) * 190 * dt;
               particle.vx += (dx / distance) * force;
               particle.vy += (dy / distance) * force;
             }
-            const speed = Math.hypot(particle.vx, particle.vy);
+            // Below this component bound the speed cannot reach the cap (360√2 < 520).
+            const speed = Math.abs(particle.vx) > 360 || Math.abs(particle.vy) > 360
+              ? Math.hypot(particle.vx, particle.vy)
+              : 0;
             if (speed > 520) {
               particle.vx = (particle.vx / speed) * 520;
               particle.vy = (particle.vy / speed) * 520;
@@ -251,10 +258,9 @@ export default function SignalParticleField({
 
       if (!lightweight) {
         glyphContext.globalAlpha = 1;
-        for (const pale of [false, true]) {
+        for (const [color, glyphs] of glyphByColor.entries()) {
           glyphContext.beginPath();
-          for (const particle of particles) {
-            if (particle.ambient || particle.pale !== pale) continue;
+          for (const particle of glyphs) {
             const targetX =
               particle.targetX +
               (particle.spreadX - particle.targetX) * dissolve;
@@ -282,7 +288,7 @@ export default function SignalParticleField({
 
             const dx = particle.x - pointerX;
             const dy = particle.y - pointerY;
-            const distance = Math.hypot(dx, dy);
+            const distance = Math.abs(dx) < 125 && Math.abs(dy) < 125 ? Math.hypot(dx, dy) : 0;
             if (distance > 0 && distance < 125) {
               const force = (1 - distance / 125) * 28;
               particle.x += (dx / distance) * force;
@@ -296,7 +302,7 @@ export default function SignalParticleField({
             );
           }
           glyphContext.globalAlpha = Math.max(0.82, ambientAlpha);
-          glyphContext.fillStyle = pale ? "#dcfaff" : "#00c8e8";
+          glyphContext.fillStyle = color === 1 ? "#dcfaff" : "#00c8e8";
           glyphContext.shadowColor = "transparent";
           glyphContext.shadowBlur = 0;
           glyphContext.fill();
@@ -305,8 +311,7 @@ export default function SignalParticleField({
 
       if (lightweight) {
         ambientContext.globalAlpha = ambientAlpha * 0.86;
-        for (const particle of particles) {
-          if (!particle.ambient) continue;
+        for (const particle of ambient) {
           const radius = particle.size + 4;
           ambientContext.drawImage(
             particle.pale ? paleGlow : cyanGlow,
@@ -316,11 +321,10 @@ export default function SignalParticleField({
             radius * 2,
           );
         }
-      } else {
-        for (const pale of [false, true]) {
+      } else if (ambientAlpha > 0) {
+        for (const [color, group] of ambientByColor.entries()) {
           ambientContext.beginPath();
-          for (const particle of particles) {
-            if (!particle.ambient || particle.pale !== pale) continue;
+          for (const particle of group) {
             ambientContext.rect(
               particle.x - particle.size,
               particle.y - particle.size,
@@ -329,7 +333,7 @@ export default function SignalParticleField({
             );
           }
           ambientContext.globalAlpha = ambientAlpha * 0.86;
-          ambientContext.fillStyle = pale ? "#d7f7fb" : "#00c8e8";
+          ambientContext.fillStyle = color === 1 ? "#d7f7fb" : "#00c8e8";
           ambientContext.shadowColor = "rgba(0, 200, 232, 0.9)";
           ambientContext.shadowBlur = 4;
           ambientContext.fill();

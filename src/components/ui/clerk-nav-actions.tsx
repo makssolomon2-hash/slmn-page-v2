@@ -2,7 +2,7 @@
 
 import { UserButton, useUser } from "@clerk/nextjs";
 import Link from "next/link";
-import posthog from "posthog-js";
+import { withPostHog } from "@/lib/posthog";
 import { useEffect, useRef } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -18,40 +18,31 @@ export default function ClerkNavActions({
 }: ClerkNavActionsProps) {
   const { isLoaded, isSignedIn, user } = useUser();
   const previousUserId = useRef<string | null>(null);
-  const isPostHogConfigured = Boolean(
-    process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN &&
-      process.env.NEXT_PUBLIC_POSTHOG_HOST,
-  );
 
   useEffect(() => {
-    if (mobile || !isPostHogConfigured || !isLoaded) return;
+    if (mobile || !isLoaded) return;
 
-    if (user) {
-      if (previousUserId.current === user.id) return;
+    const previousId = previousUserId.current;
+    const userId = user?.id ?? null;
+    if (previousId === userId) return;
+    previousUserId.current = userId;
 
-      if (previousUserId.current) {
-        posthog.reset();
+    withPostHog((posthog) => {
+      if (previousId) posthog.reset();
+      if (user) {
+        posthog.identify(user.id, {
+          email: user.primaryEmailAddress?.emailAddress,
+          name: user.fullName ?? undefined,
+        });
       }
-
-      posthog.identify(user.id, {
-        email: user.primaryEmailAddress?.emailAddress,
-        name: user.fullName ?? undefined,
-      });
-      previousUserId.current = user.id;
-      return;
-    }
-
-    if (previousUserId.current) {
-      posthog.reset();
-      previousUserId.current = null;
-    }
-  }, [isLoaded, isPostHogConfigured, mobile, user]);
+    });
+  }, [isLoaded, mobile, user]);
 
   function captureAuthStarted(event: "sign_in_started" | "sign_up_started") {
-    if (!isPostHogConfigured) return;
-
-    posthog.capture(event, {
-      surface: mobile ? "mobile_navigation" : "desktop_navigation",
+    withPostHog((posthog) => {
+      posthog.capture(event, {
+        surface: mobile ? "mobile_navigation" : "desktop_navigation",
+      });
     });
   }
 
